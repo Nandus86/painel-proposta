@@ -18,7 +18,7 @@ router = APIRouter(prefix="/api/clientes", tags=["Clientes"])
 
 @router.get("", response_model=ClienteListResponse)
 async def list_clientes(
-    search: str = Query(None, description="Buscar por razão social, fantasia ou CNPJ"),
+    search: str = Query(None, description="Buscar por razão social, fantasia, CNPJ ou CPF"),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     current_user: Usuario = Depends(get_current_user),
@@ -32,6 +32,7 @@ async def list_clientes(
             (Cliente.razao_social.ilike(f"%{search}%"))
             | (Cliente.nome_fantasia.ilike(f"%{search}%"))
             | (Cliente.cnpj.ilike(f"%{search}%"))
+            | (Cliente.cpf.ilike(f"%{search}%"))
         )
 
     # Count total

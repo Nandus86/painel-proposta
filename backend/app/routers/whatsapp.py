@@ -121,7 +121,7 @@ async def whatsapp_enviar_proposta(
     variables = build_email_variables(proposta.empresa, proposta)
     variables["link_proposta"] = link
 
-    msg_padrao = proposta.empresa.whatsapp_mensagem_padrao or f"Olá {{{{cliente_contato_nome}}}}! Sua proposta **{{{{proposta_titulo}}}}** está disponível. Valor: {{{{proposta_valor_total}}}}\n\n{link}"
+    msg_padrao = proposta.empresa.whatsapp_mensagem_padrao or f"Acesse a proposta pelo link: {link}"
     msg_texto = replace_variables(msg_padrao, variables)
 
     try:

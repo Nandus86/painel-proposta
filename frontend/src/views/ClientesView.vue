@@ -12,7 +12,7 @@
     <div class="search-bar glass">
       <span class="p-input-icon-left w-full">
         <i class="pi pi-search"></i>
-        <InputText v-model="search" placeholder="Buscar por razão social, fantasia ou CNPJ..." class="w-full" @input="debouncedFetch" />
+        <InputText v-model="search" placeholder="Buscar por razão social, fantasia, CNPJ ou CPF..." class="w-full" @input="debouncedFetch" />
       </span>
       <div class="search-stats" v-if="total > 0">
         <span>{{ total }} cliente{{ total !== 1 ? 's' : '' }}</span>
@@ -171,11 +171,23 @@
         <div class="field-row">
           <div class="field">
             <label>CNPJ</label>
-            <InputText v-model="form.cnpj" placeholder="00.000.000/0000-00" />
+            <InputText
+              :modelValue="form.cnpj"
+              @input="onCnpjInput"
+              placeholder="00.000.000/0000-00"
+              maxlength="18"
+              inputmode="numeric"
+            />
           </div>
           <div class="field">
             <label>CPF</label>
-            <InputText v-model="form.cpf" placeholder="000.000.000-00" />
+            <InputText
+              :modelValue="form.cpf"
+              @input="onCpfInput"
+              placeholder="000.000.000-00"
+              maxlength="14"
+              inputmode="numeric"
+            />
           </div>
         </div>
 
@@ -202,9 +214,24 @@
         </div>
 
         <div class="form-section-title">Endereço</div>
-        <div class="field">
-          <label>Endereço</label>
-          <InputText v-model="form.endereco" />
+        <div class="field-row">
+          <div class="field flex-1">
+            <label>
+              CEP
+              <i v-if="loadingCep" class="pi pi-spin pi-spinner" style="margin-left: 0.35rem; font-size: 0.75rem;" />
+            </label>
+            <InputText
+              :modelValue="form.cep"
+              @input="onCepInput"
+              placeholder="00000-000"
+              maxlength="9"
+              inputmode="numeric"
+            />
+          </div>
+          <div class="field flex-2">
+            <label>Endereço</label>
+            <InputText v-model="form.endereco" />
+          </div>
         </div>
         <div class="field-row">
           <div class="field flex-2">
@@ -214,10 +241,6 @@
           <div class="field flex-1">
             <label>Estado</label>
             <InputText v-model="form.estado" maxlength="2" />
-          </div>
-          <div class="field flex-1">
-            <label>CEP</label>
-            <InputText v-model="form.cep" />
           </div>
         </div>
 
@@ -247,6 +270,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Dialog from 'primevue/dialog'
 import api from '../services/api'
+import { formatCpf, formatCnpj, formatCep, onlyDigits, lookupCep } from '../utils/brFormatters'
 
 const toast = useToast()
 const confirm = useConfirm()
@@ -254,6 +278,8 @@ const confirm = useConfirm()
 const clientes = ref([])
 const loading = ref(false)
 const saving = ref(false)
+const loadingCep = ref(false)
+const lastSearchedCep = ref('')
 const search = ref('')
 const total = ref(0)
 const skip = ref(0)
@@ -268,6 +294,55 @@ const defaultForm = {
 }
 
 const form = reactive({ ...defaultForm })
+
+function onCnpjInput(event) {
+  const formatted = formatCnpj(event.target.value)
+  form.cnpj = formatted
+  event.target.value = formatted
+}
+
+function onCpfInput(event) {
+  const formatted = formatCpf(event.target.value)
+  form.cpf = formatted
+  event.target.value = formatted
+}
+
+async function buscarEnderecoPorCep(digits) {
+  lastSearchedCep.value = digits
+  loadingCep.value = true
+  try {
+    const res = await lookupCep(digits)
+    if (onlyDigits(form.cep) !== digits) return
+    if (res?.notFound) {
+      toast.add({ severity: 'warn', summary: 'CEP não encontrado', detail: 'Confira o CEP digitado.', life: 3000 })
+      return
+    }
+    if (res?.error) {
+      toast.add({ severity: 'warn', summary: 'Consulta de CEP', detail: 'Não foi possível consultar o CEP no momento.', life: 3000 })
+      return
+    }
+    if (res) {
+      form.cep = res.cep
+      if (res.endereco) form.endereco = res.endereco
+      if (res.cidade) form.cidade = res.cidade
+      if (res.estado) form.estado = res.estado
+    }
+  } finally {
+    loadingCep.value = false
+  }
+}
+
+function onCepInput(event) {
+  const formatted = formatCep(event.target.value)
+  form.cep = formatted
+  event.target.value = formatted
+  const digits = onlyDigits(formatted)
+  if (digits.length === 8 && digits !== lastSearchedCep.value) {
+    buscarEnderecoPorCep(digits)
+  } else if (digits.length < 8) {
+    lastSearchedCep.value = ''
+  }
+}
 
 let debounceTimer = null
 function debouncedFetch() {
@@ -296,20 +371,33 @@ function openDialog(cliente = null) {
     Object.keys(defaultForm).forEach(key => {
       form[key] = cliente[key] || ''
     })
+    if (form.cpf) form.cpf = formatCpf(form.cpf)
+    if (form.cnpj) form.cnpj = formatCnpj(form.cnpj)
+    if (form.cep) form.cep = formatCep(form.cep)
   } else {
     Object.assign(form, defaultForm)
   }
+  lastSearchedCep.value = onlyDigits(form.cep || '')
   dialogVisible.value = true
 }
 
 async function handleSave() {
   saving.value = true
   try {
+    const payload = {}
+    Object.keys(defaultForm).forEach(key => {
+      const val = typeof form[key] === 'string' ? form[key].trim() : form[key]
+      if (key === 'razao_social') {
+        payload[key] = val
+      } else {
+        payload[key] = val ? val : null
+      }
+    })
     if (editingCliente.value) {
-      await api.put(`/api/clientes/${editingCliente.value.id}`, form)
+      await api.put(`/api/clientes/${editingCliente.value.id}`, payload)
       toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Cliente atualizado', life: 3000 })
     } else {
-      await api.post('/api/clientes', form)
+      await api.post('/api/clientes', payload)
       toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Cliente cadastrado', life: 3000 })
     }
     dialogVisible.value = false

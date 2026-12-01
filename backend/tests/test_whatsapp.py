@@ -73,3 +73,33 @@ async def test_connect_returns_qr(db_session):
         res = await connect(empresa, sc)
         assert res["status"] == "connecting"
         assert res["qrcode_base64"] == "AAAA"
+
+
+@pytest.mark.parametrize("tipo,artigo,palavra,prefixo", [
+    ("propostas", "a", "proposta", "/p/"),
+    ("orcamentos", "o", "orçamento", "/o/"),
+])
+@pytest.mark.asyncio
+async def test_enviar_whatsapp_mensagem_padrao_simplificada(conta, tipo, artigo, palavra, prefixo):
+    r_emp = await conta.put("/api/empresas/me", json={"whatsapp_conectado": True})
+    assert r_emp.status_code == 200, r_emp.text
+
+    cliente = await conta.criar_cliente(telefone="11999998888", contato_nome="Anthony")
+    doc = await conta.criar_documento(tipo=tipo, cliente_id=cliente["id"], titulo="Proposta Comercial Basiléia")
+
+    enviados = []
+
+    async def fake_send_text(empresa, sc, telefone, mensagem):
+        enviados.append((telefone, mensagem))
+        return {"ok": True}
+
+    with patch("app.services.whatsapp.send_text", side_effect=fake_send_text):
+        r = await conta.post(f"/api/{tipo}/{doc['id']}/enviar-whatsapp")
+
+    assert r.status_code == 200, r.text
+    assert len(enviados) == 1
+    _, msg = enviados[0]
+    expected_link = f"https://app.teste.com{prefixo}{doc['token_publico']}"
+    assert msg == f"Acesse {artigo} {palavra} pelo link: {expected_link}"
+    assert "Anthony" not in msg
+    assert f"#{doc['numero']}" not in msg

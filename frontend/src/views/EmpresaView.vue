@@ -42,7 +42,14 @@
             </div>
             <div class="field">
               <label>CNPJ / CPF</label>
-              <InputText v-model="empresa.cnpj" :disabled="!authStore.isAdmin" placeholder="00.000.000/0000-00" />
+              <InputText
+                :modelValue="empresa.cnpj"
+                @input="onDocumentoInput"
+                :disabled="!authStore.isAdmin"
+                placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                maxlength="18"
+                inputmode="numeric"
+              />
             </div>
             <div class="field">
               <label>Inscrição Estadual</label>
@@ -74,23 +81,33 @@
             Endereço
           </h3>
           <div class="form-grid">
-            <div class="field span-2">
-              <label>Endereço</label>
-              <InputText v-model="empresa.endereco" :disabled="!authStore.isAdmin" />
-            </div>
             <div class="field">
-              <label>Cidade</label>
-              <InputText v-model="empresa.cidade" :disabled="!authStore.isAdmin" />
+              <label>
+                CEP
+                <i v-if="loadingCep" class="pi pi-spin pi-spinner" style="margin-left: 0.35rem; font-size: 0.75rem;" />
+              </label>
+              <InputText
+                :modelValue="empresa.cep"
+                @input="onCepInput"
+                :disabled="!authStore.isAdmin"
+                placeholder="00000-000"
+                maxlength="9"
+                inputmode="numeric"
+              />
             </div>
             <div class="field-row-inner">
+              <div class="field">
+                <label>Cidade</label>
+                <InputText v-model="empresa.cidade" :disabled="!authStore.isAdmin" />
+              </div>
               <div class="field">
                 <label>Estado</label>
                 <InputText v-model="empresa.estado" :disabled="!authStore.isAdmin" maxlength="2" />
               </div>
-              <div class="field">
-                <label>CEP</label>
-                <InputText v-model="empresa.cep" :disabled="!authStore.isAdmin" />
-              </div>
+            </div>
+            <div class="field span-2">
+              <label>Endereço</label>
+              <InputText v-model="empresa.endereco" :disabled="!authStore.isAdmin" />
             </div>
           </div>
         </div>
@@ -244,6 +261,7 @@ import { errorMessage } from '@/utils/errors'
 import api from '../services/api'
 import { assetUrl } from '../utils/assetUrl'
 import { ROOT_DOMAIN } from '../config/branding'
+import { formatCpfCnpj, formatCep, onlyDigits, lookupCep } from '../utils/brFormatters'
 
 const authStore = useAuthStore()
 const toast = useToast()
@@ -252,6 +270,53 @@ const empresa = ref(null)
 const saving = ref(false)
 const uploadingLogo = ref(false)
 const logoInput = ref(null)
+const loadingCep = ref(false)
+const lastSearchedCep = ref('')
+
+function onDocumentoInput(event) {
+  if (!empresa.value) return
+  const formatted = formatCpfCnpj(event.target.value)
+  empresa.value.cnpj = formatted
+  event.target.value = formatted
+}
+
+async function buscarEnderecoPorCep(digits) {
+  lastSearchedCep.value = digits
+  loadingCep.value = true
+  try {
+    const res = await lookupCep(digits)
+    if (!empresa.value || onlyDigits(empresa.value.cep) !== digits) return
+    if (res?.notFound) {
+      toast.add({ severity: 'warn', summary: 'CEP não encontrado', detail: 'Confira o CEP digitado.', life: 3000 })
+      return
+    }
+    if (res?.error) {
+      toast.add({ severity: 'warn', summary: 'Consulta de CEP', detail: 'Não foi possível consultar o CEP no momento.', life: 3000 })
+      return
+    }
+    if (res) {
+      empresa.value.cep = res.cep
+      if (res.endereco) empresa.value.endereco = res.endereco
+      if (res.cidade) empresa.value.cidade = res.cidade
+      if (res.estado) empresa.value.estado = res.estado
+    }
+  } finally {
+    loadingCep.value = false
+  }
+}
+
+function onCepInput(event) {
+  if (!empresa.value) return
+  const formatted = formatCep(event.target.value)
+  empresa.value.cep = formatted
+  event.target.value = formatted
+  const digits = onlyDigits(formatted)
+  if (digits.length === 8 && digits !== lastSearchedCep.value) {
+    buscarEnderecoPorCep(digits)
+  } else if (digits.length < 8) {
+    lastSearchedCep.value = ''
+  }
+}
 
 const dominioProprioPermitido = computed(() => {
   if (!empresa.value) return false
@@ -288,12 +353,24 @@ async function handleLogoUpload(event) {
   }
 }
 
+function aplicarFormatacaoEmpresa(data) {
+  // CNPJ provisório gerado no cadastro não é exibido
+  if (data.cnpj && /^(TMP|ADM)-/.test(data.cnpj)) {
+    data.cnpj = ''
+  } else if (data.cnpj) {
+    data.cnpj = formatCpfCnpj(data.cnpj)
+  }
+  if (data.cep) {
+    data.cep = formatCep(data.cep)
+  }
+  lastSearchedCep.value = onlyDigits(data.cep || '')
+  return data
+}
+
 onMounted(async () => {
   try {
     const { data } = await api.get('/api/empresas/me')
-    // CNPJ provisório gerado no cadastro não é exibido
-    if (data.cnpj && /^(TMP|ADM)-/.test(data.cnpj)) data.cnpj = ''
-    empresa.value = data
+    empresa.value = aplicarFormatacaoEmpresa(data)
   } catch (e) {
     toast.add({ severity: 'error', summary: 'Erro', detail: 'Erro ao carregar empresa', life: 3000 })
   }
@@ -308,8 +385,7 @@ async function handleSave() {
     }
     await api.put('/api/empresas/me', empresa.value)
     const { data } = await api.put('/api/empresas/me/dominio', dominio)
-    if (data.cnpj && /^(TMP|ADM)-/.test(data.cnpj)) data.cnpj = ''
-    empresa.value = data
+    empresa.value = aplicarFormatacaoEmpresa(data)
 
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Empresa atualizada', life: 3000 })
 

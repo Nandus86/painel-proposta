@@ -391,9 +391,8 @@ def build_router(kind: DocKind, prefix: str, tags: list[str]) -> APIRouter:
 
         tipo_doc = "orçamento" if kind.is_orcamento else "proposta"
         artigo = "o" if kind.is_orcamento else "a"
-        numero_str = f" #{doc.numero}" if getattr(doc, "numero", None) else ""
         msg_padrao = doc.empresa.whatsapp_mensagem_padrao or (
-            f"Olá {{{{cliente_contato_nome}}}}! Segue {artigo} {tipo_doc}{numero_str} - *{{{{proposta_titulo}}}}* no valor de {{{{proposta_valor_total}}}}.\n\nAcesse pelo link: {link}"
+            f"Acesse {artigo} {tipo_doc} pelo link: {link}"
         )
         msg_texto = replace_variables(msg_padrao, variables)
 
