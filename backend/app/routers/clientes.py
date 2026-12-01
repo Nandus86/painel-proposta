@@ -16,6 +16,32 @@ MAX_CSV_ROWS = 5000
 router = APIRouter(prefix="/api/clientes", tags=["Clientes"])
 
 
+def _to_response(cliente: Cliente) -> ClienteResponse:
+    """Converte o modelo ORM Cliente para ClienteResponse."""
+    return ClienteResponse(
+        id=str(cliente.id),
+        empresa_id=str(cliente.empresa_id),
+        razao_social=cliente.razao_social,
+        nome_fantasia=cliente.nome_fantasia,
+        cnpj=cliente.cnpj,
+        cpf=cliente.cpf,
+        email=cliente.email,
+        telefone=cliente.telefone,
+        contato_nome=cliente.contato_nome,
+        contato_cargo=cliente.contato_cargo,
+        endereco=cliente.endereco,
+        numero=cliente.numero,
+        complemento=cliente.complemento,
+        bairro=cliente.bairro,
+        cidade=cliente.cidade,
+        estado=cliente.estado,
+        cep=cliente.cep,
+        observacoes=cliente.observacoes,
+        created_at=cliente.created_at,
+        updated_at=cliente.updated_at,
+    )
+
+
 @router.get("", response_model=ClienteListResponse)
 async def list_clientes(
     search: str = Query(None, description="Buscar por razão social, fantasia, CNPJ ou CPF"),
@@ -47,28 +73,7 @@ async def list_clientes(
     clientes = result.scalars().all()
 
     return ClienteListResponse(
-        items=[
-            ClienteResponse(
-                id=str(c.id),
-                empresa_id=str(c.empresa_id),
-                razao_social=c.razao_social,
-                nome_fantasia=c.nome_fantasia,
-                cnpj=c.cnpj,
-                cpf=c.cpf,
-                email=c.email,
-                telefone=c.telefone,
-                contato_nome=c.contato_nome,
-                contato_cargo=c.contato_cargo,
-                endereco=c.endereco,
-                cidade=c.cidade,
-                estado=c.estado,
-                cep=c.cep,
-                observacoes=c.observacoes,
-                created_at=c.created_at,
-                updated_at=c.updated_at,
-            )
-            for c in clientes
-        ],
+        items=[_to_response(c) for c in clientes],
         total=total,
         skip=skip,
         limit=limit,
@@ -90,25 +95,7 @@ async def create_cliente(
     await db.flush()
     await db.refresh(cliente)
 
-    return ClienteResponse(
-        id=str(cliente.id),
-        empresa_id=str(cliente.empresa_id),
-        razao_social=cliente.razao_social,
-        nome_fantasia=cliente.nome_fantasia,
-        cnpj=cliente.cnpj,
-        cpf=cliente.cpf,
-        email=cliente.email,
-        telefone=cliente.telefone,
-        contato_nome=cliente.contato_nome,
-        contato_cargo=cliente.contato_cargo,
-        endereco=cliente.endereco,
-        cidade=cliente.cidade,
-        estado=cliente.estado,
-        cep=cliente.cep,
-        observacoes=cliente.observacoes,
-        created_at=cliente.created_at,
-        updated_at=cliente.updated_at,
-    )
+    return _to_response(cliente)
 
 
 @router.get("/{cliente_id}", response_model=ClienteResponse)
@@ -128,25 +115,7 @@ async def get_cliente(
     if not cliente:
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
 
-    return ClienteResponse(
-        id=str(cliente.id),
-        empresa_id=str(cliente.empresa_id),
-        razao_social=cliente.razao_social,
-        nome_fantasia=cliente.nome_fantasia,
-        cnpj=cliente.cnpj,
-        cpf=cliente.cpf,
-        email=cliente.email,
-        telefone=cliente.telefone,
-        contato_nome=cliente.contato_nome,
-        contato_cargo=cliente.contato_cargo,
-        endereco=cliente.endereco,
-        cidade=cliente.cidade,
-        estado=cliente.estado,
-        cep=cliente.cep,
-        observacoes=cliente.observacoes,
-        created_at=cliente.created_at,
-        updated_at=cliente.updated_at,
-    )
+    return _to_response(cliente)
 
 
 @router.put("/{cliente_id}", response_model=ClienteResponse)
@@ -174,25 +143,7 @@ async def update_cliente(
     await db.flush()
     await db.refresh(cliente)
 
-    return ClienteResponse(
-        id=str(cliente.id),
-        empresa_id=str(cliente.empresa_id),
-        razao_social=cliente.razao_social,
-        nome_fantasia=cliente.nome_fantasia,
-        cnpj=cliente.cnpj,
-        cpf=cliente.cpf,
-        email=cliente.email,
-        telefone=cliente.telefone,
-        contato_nome=cliente.contato_nome,
-        contato_cargo=cliente.contato_cargo,
-        endereco=cliente.endereco,
-        cidade=cliente.cidade,
-        estado=cliente.estado,
-        cep=cliente.cep,
-        observacoes=cliente.observacoes,
-        created_at=cliente.created_at,
-        updated_at=cliente.updated_at,
-    )
+    return _to_response(cliente)
 
 
 @router.delete("/{cliente_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -261,6 +212,9 @@ async def import_clientes_csv(
             contato_nome=(row.get("contato") or row.get("contato_nome") or "").strip() or None,
             contato_cargo=(row.get("cargo") or row.get("contato_cargo") or "").strip() or None,
             endereco=(row.get("endereco") or "").strip() or None,
+            numero=(row.get("numero") or row.get("Número") or "").strip() or None,
+            complemento=(row.get("complemento") or row.get("Complemento") or "").strip() or None,
+            bairro=(row.get("bairro") or row.get("Bairro") or "").strip() or None,
             cidade=(row.get("cidade") or "").strip() or None,
             estado=(row.get("estado") or row.get("uf") or "").strip() or None,
             cep=(row.get("cep") or row.get("CEP") or "").strip() or None,

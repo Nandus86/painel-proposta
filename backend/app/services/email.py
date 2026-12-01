@@ -185,7 +185,17 @@ def build_email_variables(empresa, doc, is_orcamento=False) -> dict:
     cliente = doc.cliente
     usuario = getattr(doc, "usuario", None)
     empresa_nome = empresa.nome_fantasia or empresa.razao_social
-    endereco_cliente = ", ".join(p for p in [cliente.endereco, cliente.cidade, cliente.estado] if p)
+    endereco_cliente = ", ".join(
+        p for p in [
+            cliente.endereco,
+            getattr(cliente, "numero", None),
+            getattr(cliente, "complemento", None),
+            getattr(cliente, "bairro", None),
+            cliente.cidade,
+            cliente.estado,
+        ]
+        if p
+    )
     endereco_empresa = ", ".join(p for p in [empresa.endereco, empresa.cidade, empresa.estado] if p)
     valor = format_brl(doc.valor_total)
     tz = empresa.fuso_horario

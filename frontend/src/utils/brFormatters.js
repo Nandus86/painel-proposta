@@ -56,9 +56,13 @@ export async function lookupCep(cep) {
     if (res.ok) {
       const data = await res.json()
       if (!data.erro) {
+        const logradouro = data.logradouro || ''
+        const bairro = data.bairro || ''
         return {
           cep: formatCep(digits),
-          endereco: [data.logradouro, data.bairro].filter(Boolean).join(' - '),
+          logradouro,
+          bairro,
+          endereco: [logradouro, bairro].filter(Boolean).join(' - '),
           cidade: data.localidade || '',
           estado: (data.uf || '').toUpperCase(),
         }
@@ -73,9 +77,13 @@ export async function lookupCep(cep) {
     const res = await fetchWithTimeout(`https://brasilapi.com.br/api/cep/v1/${digits}`)
     if (res.ok) {
       const data = await res.json()
+      const logradouro = data.street || ''
+      const bairro = data.neighborhood || ''
       return {
         cep: formatCep(digits),
-        endereco: [data.street, data.neighborhood].filter(Boolean).join(' - '),
+        logradouro,
+        bairro,
+        endereco: [logradouro, bairro].filter(Boolean).join(' - '),
         cidade: data.city || '',
         estado: (data.state || '').toUpperCase(),
       }

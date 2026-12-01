@@ -14,6 +14,9 @@ _OPTIONAL_STR_FIELDS = (
     "contato_nome",
     "contato_cargo",
     "endereco",
+    "numero",
+    "complemento",
+    "bairro",
     "cidade",
     "estado",
     "cep",
@@ -79,6 +82,9 @@ class ClienteBase(_ClienteNormalizeMixin, BaseModel):
     contato_nome: Optional[str] = None
     contato_cargo: Optional[str] = None
     endereco: Optional[str] = None
+    numero: Optional[str] = None
+    complemento: Optional[str] = None
+    bairro: Optional[str] = None
     cidade: Optional[str] = None
     estado: Optional[str] = None
     cep: Optional[str] = None
@@ -99,6 +105,9 @@ class ClienteUpdate(_ClienteNormalizeMixin, BaseModel):
     contato_nome: Optional[str] = None
     contato_cargo: Optional[str] = None
     endereco: Optional[str] = None
+    numero: Optional[str] = None
+    complemento: Optional[str] = None
+    bairro: Optional[str] = None
     cidade: Optional[str] = None
     estado: Optional[str] = None
     cep: Optional[str] = None

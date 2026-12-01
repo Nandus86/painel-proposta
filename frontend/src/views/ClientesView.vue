@@ -230,10 +230,24 @@
           </div>
           <div class="field flex-2">
             <label>Endereço</label>
-            <InputText v-model="form.endereco" />
+            <InputText v-model="form.endereco" placeholder="Rua, Avenida..." />
           </div>
         </div>
         <div class="field-row">
+          <div class="field flex-1">
+            <label>Número</label>
+            <InputText v-model="form.numero" placeholder="Ex: 123 ou S/N" maxlength="20" />
+          </div>
+          <div class="field flex-2">
+            <label>Complemento</label>
+            <InputText v-model="form.complemento" placeholder="Apto, Sala, Bloco..." maxlength="150" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field flex-2">
+            <label>Bairro</label>
+            <InputText v-model="form.bairro" maxlength="100" />
+          </div>
           <div class="field flex-2">
             <label>Cidade</label>
             <InputText v-model="form.cidade" />
@@ -290,7 +304,8 @@ const editingCliente = ref(null)
 const defaultForm = {
   razao_social: '', nome_fantasia: '', cnpj: '', cpf: '',
   email: '', telefone: '', contato_nome: '', contato_cargo: '',
-  endereco: '', cidade: '', estado: '', cep: '', observacoes: '',
+  endereco: '', numero: '', complemento: '', bairro: '',
+  cidade: '', estado: '', cep: '', observacoes: '',
 }
 
 const form = reactive({ ...defaultForm })
@@ -323,7 +338,9 @@ async function buscarEnderecoPorCep(digits) {
     }
     if (res) {
       form.cep = res.cep
-      if (res.endereco) form.endereco = res.endereco
+      if (res.logradouro) form.endereco = res.logradouro
+      else if (res.endereco) form.endereco = res.endereco
+      if (res.bairro) form.bairro = res.bairro
       if (res.cidade) form.cidade = res.cidade
       if (res.estado) form.estado = res.estado
     }
@@ -594,5 +611,12 @@ onMounted(fetchClientes)
   justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .field-row {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
 }
 </style>
