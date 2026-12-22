@@ -117,6 +117,106 @@
           </div>
         </div>
 
+        <!-- Stripe SaaS Billing Section -->
+        <div class="form-section" v-if="!loadingConfig">
+          <h3 class="form-section-title">
+            <i class="pi pi-credit-card"></i>
+            Pagamentos SaaS (Stripe)
+          </h3>
+          <p class="section-desc">Configure as chaves da sua conta Stripe para vender assinaturas mensais e anuais com checkout e portal do cliente.</p>
+
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="stripe-pk">Stripe Publishable Key</label>
+              <InputText
+                id="stripe-pk"
+                v-model="config.stripe_publishable_key"
+                placeholder="pk_live_... ou pk_test_..."
+                class="w-full"
+              />
+            </div>
+
+            <div class="field span-2 mt-2">
+              <label for="stripe-sk">Stripe Secret Key</label>
+              <div class="api-key-input-wrapper">
+                <div class="input-with-button">
+                  <InputText
+                    id="stripe-sk"
+                    v-model="stripeSecretKey"
+                    :type="showStripeKey ? 'text' : 'password'"
+                    :placeholder="config.has_stripe_secret_key ? '•••••••••••••••••••••••••••••••• (Salva e encriptada)' : 'sk_live_... ou sk_test_...'"
+                    class="w-full key-input"
+                  />
+                  <Button
+                    type="button"
+                    :icon="showStripeKey ? 'pi pi-eye-slash' : 'pi pi-eye'"
+                    severity="secondary"
+                    text
+                    class="toggle-key-btn"
+                    @click="showStripeKey = !showStripeKey"
+                  />
+                </div>
+                <div class="key-status mt-2">
+                  <span class="status-pill" :class="config.has_stripe_secret_key ? 'aceita' : 'rascunho'">
+                    <i :class="config.has_stripe_secret_key ? 'pi pi-lock-open mr-1' : 'pi pi-lock mr-1'"></i>
+                    {{ config.has_stripe_secret_key ? 'Secret Key configurada e protegida' : 'Não configurada (planos pagos ficam em solicitação)' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field span-2 mt-2">
+              <label for="stripe-wh">Stripe Webhook Secret</label>
+              <div class="api-key-input-wrapper">
+                <div class="input-with-button">
+                  <InputText
+                    id="stripe-wh"
+                    v-model="stripeWebhookSecret"
+                    :type="showWebhookKey ? 'text' : 'password'"
+                    :placeholder="config.has_stripe_webhook_secret ? '•••••••••••••••••••••••••••••••• (Salva e encriptada)' : 'whsec_...'"
+                    class="w-full key-input"
+                  />
+                  <Button
+                    type="button"
+                    :icon="showWebhookKey ? 'pi pi-eye-slash' : 'pi pi-eye'"
+                    severity="secondary"
+                    text
+                    class="toggle-key-btn"
+                    @click="showWebhookKey = !showWebhookKey"
+                  />
+                </div>
+                <div class="key-status mt-2">
+                  <span class="status-pill" :class="config.has_stripe_webhook_secret ? 'aceita' : 'rascunho'">
+                    <i :class="config.has_stripe_webhook_secret ? 'pi pi-lock-open mr-1' : 'pi pi-lock mr-1'"></i>
+                    {{ config.has_stripe_webhook_secret ? 'Webhook Secret configurado' : 'Nenhum Webhook Secret configurado' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field span-2 mt-2" v-if="config.webhook_url">
+              <label>URL do Webhook no Stripe</label>
+              <div class="input-with-button" style="gap: 0.5rem;">
+                <InputText :modelValue="config.webhook_url" readonly class="w-full" />
+                <Button
+                  type="button"
+                  icon="pi pi-copy"
+                  label="Copiar"
+                  severity="secondary"
+                  outlined
+                  size="small"
+                  @click="copyWebhookUrl"
+                  style="flex-shrink: 0;"
+                />
+              </div>
+              <small style="color: var(--text-muted); font-size: 0.78rem; margin-top: 0.25rem; display: block;">
+                Eventos recomendados: <code>checkout.session.completed</code>, <code>customer.subscription.updated</code>,
+                <code>customer.subscription.deleted</code>, <code>invoice.paid</code>, <code>invoice.payment_failed</code>.
+              </small>
+            </div>
+          </div>
+        </div>
+
         <!-- Save Button -->
         <div class="form-actions" v-if="!loadingConfig">
           <Button type="submit" label="Salvar Configurações" icon="pi pi-check" :loading="saving" class="save-btn" />
@@ -141,11 +241,29 @@ const config = ref({
   openrouter_model: '',
   uazapi_base_url: '',
   has_uazapi_admin_token: false,
+  stripe_publishable_key: '',
+  has_stripe_secret_key: false,
+  has_stripe_webhook_secret: false,
+  webhook_url: '',
 })
 const openrouterKey = ref('')
 const uazapiToken = ref('')
+const stripeSecretKey = ref('')
+const stripeWebhookSecret = ref('')
 const showKey = ref(false)
 const showWppKey = ref(false)
+const showStripeKey = ref(false)
+const showWebhookKey = ref(false)
+
+async function copyWebhookUrl() {
+  if (!config.value.webhook_url) return
+  try {
+    await navigator.clipboard.writeText(config.value.webhook_url)
+    toast.add({ severity: 'success', summary: 'Copiado', detail: 'URL do webhook copiada!', life: 2500 })
+  } catch {
+    toast.add({ severity: 'warn', summary: 'Copiar', detail: 'Selecione e copie manualmente a URL.', life: 3000 })
+  }
+}
 const saving = ref(false)
 const models = ref([])
 const loadingModels = ref(false)
@@ -187,6 +305,7 @@ async function handleSave() {
     const payload = {
       openrouter_model: config.value.openrouter_model,
       uazapi_base_url: config.value.uazapi_base_url || '',
+      stripe_publishable_key: config.value.stripe_publishable_key || '',
     }
 
     // Send keys only if user typed a new one
@@ -196,13 +315,23 @@ async function handleSave() {
     if (uazapiToken.value.trim()) {
       payload.uazapi_admin_token = uazapiToken.value.trim()
     }
+    if (stripeSecretKey.value.trim()) {
+      payload.stripe_secret_key = stripeSecretKey.value.trim()
+    }
+    if (stripeWebhookSecret.value.trim()) {
+      payload.stripe_webhook_secret = stripeWebhookSecret.value.trim()
+    }
 
     const { data } = await api.put('/api/admin/config', payload)
     config.value = data
     openrouterKey.value = ''
     uazapiToken.value = ''
+    stripeSecretKey.value = ''
+    stripeWebhookSecret.value = ''
     showKey.value = false
     showWppKey.value = false
+    showStripeKey.value = false
+    showWebhookKey.value = false
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Configurações globais atualizadas', life: 3000 })
   } catch (e) {
     console.error(e)

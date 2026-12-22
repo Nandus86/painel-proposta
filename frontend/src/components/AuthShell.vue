@@ -9,7 +9,18 @@
     <div class="login-container fade-in">
       <div class="login-card glass">
         <div class="login-header">
-          <div class="logo-icon">
+          <div
+            v-if="logoUrl"
+            class="logo-img-wrap"
+            :style="brandColor ? { borderColor: brandColor } : null"
+          >
+            <img :src="assetUrl(logoUrl)" :alt="title" class="tenant-logo-img" />
+          </div>
+          <div
+            v-else
+            class="logo-icon"
+            :style="brandColor ? { background: brandColor } : null"
+          >
             <i :class="icon"></i>
           </div>
           <h1 class="login-title">{{ title }}</h1>
@@ -21,7 +32,7 @@
 
       <slot name="footer" />
       <p class="login-copyright">
-        © {{ year }} {{ APP_NAME }} • Todos os direitos reservados
+        © {{ year }} {{ brandName || APP_NAME }} • Todos os direitos reservados
       </p>
     </div>
   </div>
@@ -29,11 +40,15 @@
 
 <script setup>
 import { APP_NAME } from '../config/branding'
+import { assetUrl } from '../utils/assetUrl'
 
 defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
   icon: { type: String, default: 'pi pi-file-edit' },
+  logoUrl: { type: String, default: '' },
+  brandColor: { type: String, default: '' },
+  brandName: { type: String, default: '' },
 })
 
 const year = new Date().getFullYear()
@@ -141,6 +156,27 @@ const year = new Date().getFullYear()
 .logo-icon i {
   font-size: 1.5rem;
   color: white;
+}
+
+.logo-img-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  padding: 0.4rem;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.tenant-logo-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 .login-title {

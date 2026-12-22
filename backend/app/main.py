@@ -2,6 +2,7 @@ import asyncio
 import contextlib
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request
@@ -22,6 +23,7 @@ from app.models.usuario import Usuario
 from app.routers import (
     auth, empresas, usuarios, clientes, categorias, servicos, propostas, ai, modelos,
     public, dashboard, orcamentos, admin_config, superadmin, planos, whatsapp, notificacoes,
+    billing,
 )
 from app.services.notificacoes import loop_rotinas
 from app.services.storage import storage_service
@@ -80,9 +82,15 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Erro interno do servidor. Tente novamente em instantes."})
 
 
+cors_regex = (
+    rf"^https?://([a-z0-9-]+\.)?{re.escape(settings.BASE_DOMAIN)}(:\d+)?$"
+    if settings.BASE_DOMAIN
+    else None
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
+    allow_origin_regex=cors_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -100,11 +108,13 @@ app.include_router(ai.router)
 app.include_router(modelos.router)
 app.include_router(public.router)
 app.include_router(public.orcamento_router)
+app.include_router(public.tenant_router)
 app.include_router(dashboard.router)
 app.include_router(orcamentos.router)
 app.include_router(admin_config.router)
 app.include_router(superadmin.router)
 app.include_router(planos.router)
+app.include_router(billing.router)
 app.include_router(whatsapp.router)
 app.include_router(notificacoes.router)
 

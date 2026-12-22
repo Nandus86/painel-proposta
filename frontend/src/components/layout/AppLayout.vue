@@ -17,8 +17,18 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useToast } from 'primevue/usetoast'
+import { useAuthStore } from '../../stores/auth'
+import api from '../../services/api'
+import { errorMessage } from '@/utils/errors'
 import AppSidebar from './AppSidebar.vue'
 import AppTopbar from './AppTopbar.vue'
+
+const route = useRoute()
+const router = useRouter()
+const toast = useToast()
+const authStore = useAuthStore()
 
 const sidebarCollapsed = ref(window.innerWidth <= 768)
 
@@ -30,8 +40,47 @@ function handleResize() {
   }
 }
 
+async function handleCheckoutReturn() {
+  const checkout = route.query.checkout
+  const sessionId = route.query.session_id
+  if (!checkout) return
+
+  if (checkout === 'sucesso' && typeof sessionId === 'string') {
+    try {
+      await api.post('/api/billing/confirm', { session_id: sessionId })
+      await authStore.fetchUser()
+      toast.add({
+        severity: 'success',
+        summary: 'Assinatura Ativada!',
+        detail: 'Seu novo plano já está ativo e liberado.',
+        life: 6000,
+      })
+    } catch (e) {
+      toast.add({
+        severity: 'warn',
+        summary: 'Confirmação de Pagamento',
+        detail: errorMessage(e, 'Aguardando confirmação do Stripe. Atualize a página em instantes.'),
+        life: 6000,
+      })
+    }
+  } else if (checkout === 'cancelado') {
+    toast.add({
+      severity: 'info',
+      summary: 'Pagamento cancelado',
+      detail: 'Nenhuma cobrança foi realizada.',
+      life: 4000,
+    })
+  }
+
+  const cleanQuery = { ...route.query }
+  delete cleanQuery.checkout
+  delete cleanQuery.session_id
+  router.replace({ query: cleanQuery })
+}
+
 onMounted(() => {
   window.addEventListener('resize', handleResize)
+  handleCheckoutReturn()
 })
 
 onUnmounted(() => {

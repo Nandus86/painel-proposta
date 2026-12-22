@@ -1,5 +1,11 @@
 <template>
-  <AuthShell :title="APP_NAME" subtitle="Sistema de Propostas — Acesse sua conta">
+  <AuthShell
+    :title="tenantEmpresa?.nome || APP_NAME"
+    :subtitle="tenantEmpresa ? 'Portal do cliente e equipe — Acesse sua conta' : 'Sistema de Propostas — Acesse sua conta'"
+    :logo-url="tenantEmpresa?.logo_url || ''"
+    :brand-color="tenantEmpresa?.cor_marca || ''"
+    :brand-name="tenantEmpresa?.nome || ''"
+  >
     <form @submit.prevent="handleLogin" class="auth-form">
       <div class="field">
         <label for="email">Email</label>
@@ -59,7 +65,7 @@
     </form>
 
     <template #footer>
-      <p class="auth-footer">
+      <p v-if="!tenantEmpresa" class="auth-footer">
         Não tem uma conta? <router-link to="/register" class="auth-link">Criar conta</router-link>
       </p>
     </template>
@@ -67,13 +73,14 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
 import AuthShell from '../components/AuthShell.vue'
 import { APP_NAME } from '../config/branding'
+import { fetchTenantBranding } from '../utils/tenant'
 
 const router = useRouter()
 const route = useRoute()
@@ -83,6 +90,15 @@ const email = ref(typeof route.query.email === 'string' ? route.query.email : ''
 const senha = ref('')
 const error = ref('')
 const showPassword = ref(false)
+const tenantEmpresa = ref(null)
+
+onMounted(async () => {
+  const tenant = await fetchTenantBranding()
+  if (tenant.found && tenant.empresa) {
+    tenantEmpresa.value = tenant.empresa
+    document.title = `${tenant.empresa.nome} — Entrar`
+  }
+})
 
 async function handleLogin() {
   error.value = ''

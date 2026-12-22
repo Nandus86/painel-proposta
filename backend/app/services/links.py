@@ -8,7 +8,7 @@ def build_public_url(empresa, token, is_orcamento: bool = False) -> str:
     """
     base = settings.FRONTEND_URL.rstrip("/")
     if settings.PUBLIC_LINKS_USE_TENANT_DOMAIN and empresa is not None:
-        if empresa.dominio_personalizado:
+        if empresa.dominio_personalizado and getattr(empresa, "dominio_verificado", False):
             base = f"https://{empresa.dominio_personalizado}"
         elif empresa.subdominio:
             base = f"https://{empresa.subdominio}.{settings.BASE_DOMAIN}"

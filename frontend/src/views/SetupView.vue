@@ -317,13 +317,13 @@
                   class="subdomain-input"
                   @input="sanitizeSubdomain"
                 />
-                <span class="suffix-label">.{{ ROOT_DOMAIN }}</span>
+                <span class="suffix-label">.{{ baseDomain }}</span>
               </div>
             </div>
 
             <div class="url-preview-box">
               <span class="url-label">Prévia do link do cliente:</span>
-              <code class="url-code">https://{{ form.subdominio || 'sua-empresa' }}.{{ ROOT_DOMAIN }}/p/PROP-001</code>
+              <code class="url-code">https://{{ form.subdominio || 'sua-empresa' }}.{{ baseDomain }}/p/PROP-001</code>
             </div>
           </div>
 
@@ -361,7 +361,7 @@
 
             <div class="dns-instruction-box" v-if="permiteDominioProprio">
               <strong>Como configurar no seu DNS:</strong>
-              <p>Crie uma entrada <code>CNAME</code> apontando seu subdomínio para <code>cname.{{ ROOT_DOMAIN }}</code>.</p>
+              <p>Crie uma entrada <code>CNAME</code> apontando seu subdomínio para <code>{{ baseDomain }}</code>.</p>
             </div>
           </div>
         </div>
@@ -503,7 +503,7 @@
               <div class="review-icon"><i class="pi pi-globe"></i></div>
               <div class="review-details">
                 <span class="review-label">Endereço de Propostas</span>
-                <strong>{{ form.subdominio || 'sua-empresa' }}.{{ ROOT_DOMAIN }}</strong>
+                <strong>{{ form.subdominio || 'sua-empresa' }}.{{ baseDomain }}</strong>
                 <small class="review-sub" v-if="form.dominio_personalizado">Personalizado: {{ form.dominio_personalizado }}</small>
               </div>
               <button class="edit-step-btn" @click="goToStep(3)">Editar</button>
@@ -587,6 +587,9 @@ import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
 import api from '../services/api'
 import { APP_NAME, ROOT_DOMAIN } from '../config/branding'
+import { fetchTenantBranding } from '../utils/tenant'
+
+const baseDomain = ref(ROOT_DOMAIN)
 import WhatsAppConnect from '../components/WhatsAppConnect.vue'
 
 const router = useRouter()
@@ -724,8 +727,17 @@ async function handleLogoUpload(event) {
 
 async function handleVerifyDomain() {
   try {
-    await api.post('/api/empresas/me/dominio/verificar')
-    alert('Verificação de domínio solicitada com sucesso!')
+    await api.put('/api/empresas/me/dominio', {
+      subdominio: form.subdominio || null,
+      dominio_personalizado: form.dominio_personalizado || null,
+    })
+    const { data } = await api.post('/api/empresas/me/dominio/verificar')
+    if (data.valido) {
+      error.value = ''
+      alert(data.detalhes || 'Domínio verificado com sucesso!')
+    } else {
+      error.value = data.detalhes || 'DNS ainda não propagado. Verifique os registros CNAME/TXT.'
+    }
   } catch (e) {
     error.value = errorMessage(e, 'Erro ao solicitar verificação de domínio.')
   }
@@ -866,6 +878,11 @@ onMounted(async () => {
 
     const { data: pData } = await api.get('/api/planos/me/atual')
     planoAtual.value = pData?.detalhes
+
+    const tenant = await fetchTenantBranding()
+    if (tenant?.base_domain) {
+      baseDomain.value = tenant.base_domain
+    }
   } catch (e) {
     console.error('Erro ao carregar dados iniciais do setup:', e)
   }

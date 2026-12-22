@@ -37,6 +37,8 @@ class Empresa(Base):
     # Domínios
     subdominio: Mapped[Optional[str]] = mapped_column(String(100), unique=True)
     dominio_personalizado: Mapped[Optional[str]] = mapped_column(String(255), unique=True)
+    dominio_verificado: Mapped[bool] = mapped_column(default=False, server_default="false")
+    dominio_verificado_em: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     
     # Integrações de Comunicação
     whatsapp_conectado: Mapped[bool] = mapped_column(default=False, server_default="false")
@@ -58,6 +60,11 @@ class Empresa(Base):
     plano: Mapped[str] = mapped_column(String(50), default="gratuito", server_default="gratuito")
     plano_solicitado: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     status_pagamento: Mapped[str] = mapped_column(String(50), default="em_dia", server_default="em_dia")
+    stripe_customer_id: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    stripe_subscription_id: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    stripe_subscription_status: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    plano_ciclo: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    plano_renovacao_em: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     ativo: Mapped[bool] = mapped_column(default=True, server_default="true")
     setup_concluido: Mapped[bool] = mapped_column(default=False, server_default="false")
 

@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
+from typing import Optional
+from app.models.empresa import Empresa
 from app.models.orcamento import Orcamento, StatusOrcamento
 from app.models.proposta import Proposta, StatusProposta
 from app.schemas.empresa import documento_publico
@@ -19,6 +21,17 @@ from app.config import settings
 
 router = APIRouter(prefix="/api/public/propostas", tags=["Public"])
 orcamento_router = APIRouter(prefix="/api/public/orcamentos", tags=["Public"])
+tenant_router = APIRouter(prefix="/api/public", tags=["Public"])
+
+_RESERVED_SUBDOMAINS = frozenset({
+    "www",
+    "app",
+    "api",
+    "admin",
+    "proposta-frontend",
+    "proposta-backend",
+    "proposta-apiwm",
+})
 
 
 class AceiteRequest(BaseModel):
@@ -214,3 +227,61 @@ async def aprovar_orcamento(
     await db.commit()
 
     return {"message": "Orçamento aprovado com sucesso!", "assinatura_data": orcamento.assinatura_data}
+
+
+@tenant_router.get("/tenant")
+async def resolve_tenant(
+    request: Request,
+    host: Optional[str] = None,
+    db: AsyncSession = Depends(get_db),
+):
+    """Resolve a marca da empresa pelo subdomínio ou domínio próprio para personalizar o login."""
+    raw_host = (host or request.headers.get("x-forwarded-host") or request.headers.get("host") or "").strip().lower()
+    raw_host = raw_host.split(",")[0].strip().split(":")[0].rstrip(".")
+
+    base_domain = (settings.BASE_DOMAIN or "").strip().lower().rstrip(".")
+    payload_base = {
+        "found": False,
+        "base_domain": base_domain,
+        "public_links_use_tenant_domain": bool(settings.PUBLIC_LINKS_USE_TENANT_DOMAIN),
+        "empresa": None,
+    }
+
+    if not raw_host:
+        return payload_base
+
+    # 1. Tenta domínio personalizado verificado
+    res = await db.execute(
+        select(Empresa).where(
+            Empresa.dominio_personalizado == raw_host,
+            Empresa.ativo == True,
+        )
+    )
+    empresa = res.scalar_one_or_none()
+
+    # 2. Tenta subdomínio do BASE_DOMAIN
+    if not empresa and base_domain and raw_host.endswith(f".{base_domain}"):
+        sub = raw_host[: -(len(base_domain) + 1)]
+        if sub and "." not in sub and sub not in _RESERVED_SUBDOMAINS:
+            res = await db.execute(
+                select(Empresa).where(
+                    Empresa.subdominio == sub,
+                    Empresa.ativo == True,
+                )
+            )
+            empresa = res.scalar_one_or_none()
+
+    if not empresa:
+        return payload_base
+
+    return {
+        **payload_base,
+        "found": True,
+        "empresa": {
+            "nome": empresa.nome_fantasia or empresa.razao_social,
+            "logo_url": empresa.logo_url,
+            "cor_marca": empresa.cor_marca,
+            "subdominio": empresa.subdominio,
+            "dominio_personalizado": empresa.dominio_personalizado,
+        },
+    }

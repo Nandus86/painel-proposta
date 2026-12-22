@@ -21,6 +21,8 @@ class Plano(Base):
     ordem: Mapped[int] = mapped_column(Integer, default=0)
     ativo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     destaque: Mapped[bool] = mapped_column(Boolean, default=False)
+    stripe_price_id_mensal: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    stripe_price_id_anual: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

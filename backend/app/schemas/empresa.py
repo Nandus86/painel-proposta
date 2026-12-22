@@ -144,6 +144,7 @@ class DominioSetup(BaseModel):
 
 class DominioVerifyResponse(BaseModel):
     valido: bool
+    metodo: Optional[str] = None
     detalhes: str
     registros_esperados: Optional[list[dict]] = None
 
@@ -155,9 +156,14 @@ class EmpresaResponse(EmpresaBase):
     has_stripe_secret_key: bool = False
     # Segredo nunca sai da API
     stripe_secret_key: Optional[str] = Field(None, exclude=True)
+    dominio_verificado: bool = False
+    dominio_verificado_em: Optional[datetime] = None
     plano: str = "gratuito"
     plano_solicitado: Optional[str] = None
+    plano_ciclo: Optional[str] = None
     status_pagamento: str = "em_dia"
+    stripe_subscription_status: Optional[str] = None
+    plano_renovacao_em: Optional[datetime] = None
     ativo: bool = True
     setup_concluido: bool = False
     created_at: datetime

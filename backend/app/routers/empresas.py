@@ -1,5 +1,6 @@
 import logging
 import uuid
+from datetime import datetime, timezone
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from fastapi.concurrency import run_in_threadpool
@@ -179,7 +180,11 @@ async def configurar_dominio(
             )
             if existing.scalar_one_or_none():
                 raise HTTPException(status_code=400, detail="Este domínio já está configurado por outra empresa.")
-        empresa.dominio_personalizado = dominio or None
+        novo_dominio = dominio or None
+        if novo_dominio != empresa.dominio_personalizado:
+            empresa.dominio_verificado = False
+            empresa.dominio_verificado_em = None
+        empresa.dominio_personalizado = novo_dominio
 
     await db.flush()
     await db.refresh(empresa)
@@ -191,6 +196,8 @@ async def verificar_dominio(
     current_user: Usuario = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
+    from app.services.dns_verify import verify_custom_domain
+
     result = await db.execute(
         select(Empresa).where(Empresa.id == current_user.empresa_id)
     )
@@ -201,30 +208,16 @@ async def verificar_dominio(
     if not empresa.dominio_personalizado:
         return DominioVerifyResponse(
             valido=False,
-            detalhes="Nenhum domínio personalizado configurado."
+            metodo=None,
+            detalhes="Nenhum domínio personalizado configurado.",
         )
 
-    dominio = empresa.dominio_personalizado
-    base_domain = settings.BASE_DOMAIN
+    res = await verify_custom_domain(empresa.dominio_personalizado, str(empresa.id))
+    empresa.dominio_verificado = bool(res["valido"])
+    empresa.dominio_verificado_em = datetime.now(timezone.utc) if res["valido"] else None
+    await db.commit()
 
-    return DominioVerifyResponse(
-        valido=False,
-        detalhes="Verificação manual de DNS necessária.",
-        registros_esperados=[
-            {
-                "tipo": "CNAME",
-                "host": dominio,
-                "valor": base_domain,
-                "descricao": "Aponte seu domínio via CNAME para o domínio base da plataforma."
-            },
-            {
-                "tipo": "TXT",
-                "host": f"_painel.{dominio}",
-                "valor": f"painel-verify={empresa.id}",
-                "descricao": "Registro TXT opcional para verificação de propriedade."
-            }
-        ]
-    )
+    return DominioVerifyResponse(**res)
 
 
 @router.post("/me/smtp/testar")

@@ -16,6 +16,8 @@ class PlanoResponse(BaseModel):
     ordem: int = 0
     ativo: bool = True
     destaque: bool = False
+    stripe_price_id_mensal: Optional[str] = None
+    stripe_price_id_anual: Optional[str] = None
 
     model_config = {"from_attributes": True}
 
@@ -34,6 +36,8 @@ class PlanoCreate(BaseModel):
     ordem: int = 0
     ativo: bool = True
     destaque: bool = False
+    stripe_price_id_mensal: Optional[str] = None
+    stripe_price_id_anual: Optional[str] = None
 
 
 class PlanoUpdate(BaseModel):
@@ -49,6 +53,8 @@ class PlanoUpdate(BaseModel):
     ordem: Optional[int] = None
     ativo: Optional[bool] = None
     destaque: Optional[bool] = None
+    stripe_price_id_mensal: Optional[str] = None
+    stripe_price_id_anual: Optional[str] = None
 
 
 class SolicitacaoPlano(BaseModel):

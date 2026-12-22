@@ -40,6 +40,14 @@
         </div>
       </div>
 
+      <!-- Alerta de pagamento em atraso -->
+      <div v-if="billingStatus.status_pagamento === 'atrasado'" class="billing-alert-banner">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span>
+          Há um pagamento pendente na sua assinatura. Atualize seu cartão no portal de faturamento para evitar bloqueio.
+        </span>
+      </div>
+
       <!-- Loading State -->
       <div v-if="loading" class="loading-state">
         <i class="pi pi-spin pi-spinner"></i>
@@ -156,9 +164,19 @@
       </div>
 
       <div class="modal-footer-info">
+        <Button
+          v-if="billingStatus.has_portal"
+          label="Gerenciar Assinatura e Faturas"
+          icon="pi pi-external-link"
+          severity="secondary"
+          outlined
+          size="small"
+          :loading="openingPortal"
+          @click="handleOpenPortal"
+        />
         <div class="info-item">
           <i class="pi pi-shield"></i>
-          <span>Ativação imediata de todos os recursos ao trocar de plano</span>
+          <span>{{ billingStatus.stripe_enabled ? 'Pagamento seguro via Stripe' : 'Ativação mediante solicitação' }}</span>
         </div>
         <div class="info-item">
           <i class="pi pi-sync"></i>
@@ -193,9 +211,17 @@ const toast = useToast()
 const billingCycle = ref('mensal')
 const loading = ref(false)
 const changingSlug = ref(null)
+const openingPortal = ref(false)
 const error = ref('')
 const planos = ref([])
 const planoAtualSlug = ref('gratuito')
+const billingStatus = ref({
+  stripe_enabled: false,
+  has_portal: false,
+  status_pagamento: 'em_dia',
+  plano_ciclo: null,
+  stripe_subscription_status: null,
+})
 
 const fallbackPlanos = [
   {
@@ -270,24 +296,35 @@ function getPlanIcon(slug) {
 
 function getButtonLabel(plano) {
   if (isCurrentPlan(plano.slug)) return 'Plano Ativo'
-  if (plano.slug === 'gratuito') return 'Mudar para Gratuito'
-  return `Escolher ${plano.nome}`
+  if (!plano.preco_mensal || plano.preco_mensal <= 0) return 'Mudar para Gratuito'
+  if (billingStatus.value.stripe_enabled) return `Assinar ${plano.nome}`
+  return `Solicitar ${plano.nome}`
 }
 
 async function fetchPlanos() {
   loading.value = true
   error.value = ''
   try {
-    const { data } = await api.get('/api/planos')
-    if (data && data.length > 0) {
-      planos.value = data
+    const [planosRes, statusRes] = await Promise.all([
+      api.get('/api/planos'),
+      api.get('/api/billing/status').catch(() => ({ data: null })),
+    ])
+    if (planosRes.data && planosRes.data.length > 0) {
+      planos.value = planosRes.data
     } else {
       planos.value = fallbackPlanos
     }
 
-    const { data: atual } = await api.get('/api/planos/me/atual')
-    if (atual && atual.plano) {
-      planoAtualSlug.value = atual.plano
+    if (statusRes.data) {
+      billingStatus.value = statusRes.data
+      if (statusRes.data.plano) {
+        planoAtualSlug.value = statusRes.data.plano
+      }
+    } else {
+      const { data: atual } = await api.get('/api/planos/me/atual')
+      if (atual && atual.plano) {
+        planoAtualSlug.value = atual.plano
+      }
     }
   } catch (e) {
     console.error('Erro ao buscar planos:', e)
@@ -297,15 +334,55 @@ async function fetchPlanos() {
   }
 }
 
+async function handleOpenPortal() {
+  openingPortal.value = true
+  try {
+    const { data } = await api.post('/api/billing/portal')
+    if (data?.portal_url) {
+      window.location.href = data.portal_url
+    }
+  } catch (e) {
+    toast.add({
+      severity: 'error',
+      summary: 'Portal de Faturamento',
+      detail: errorMessage(e, 'Não foi possível abrir o portal de faturamento.'),
+      life: 5000,
+    })
+  } finally {
+    openingPortal.value = false
+  }
+}
+
 async function handleSelectPlan(plano) {
   if (isCurrentPlan(plano.slug)) return
 
+  const isPaid = plano.preco_mensal && Number(plano.preco_mensal) > 0
   changingSlug.value = plano.slug
   try {
-    const { data } = await api.post('/api/planos/me/alterar', { slug: plano.slug })
+    if (isPaid && billingStatus.value.stripe_enabled) {
+      const { data } = await api.post('/api/billing/checkout', {
+        slug: plano.slug,
+        ciclo: billingCycle.value,
+      })
+      if (data?.checkout_url) {
+        window.location.href = data.checkout_url
+        return
+      }
+    }
+
+    const { data } = await api.post('/api/planos/me/solicitar', { slug: plano.slug })
+    if (data.mode === 'solicitacao') {
+      toast.add({
+        severity: 'info',
+        summary: 'Solicitação Enviada',
+        detail: data.message || `Solicitação para o plano ${plano.nome} enviada para aprovação.`,
+        life: 6000,
+      })
+      emit('update:visible', false)
+      return
+    }
+
     planoAtualSlug.value = plano.slug
-    
-    // Atualizar store do usuário
     await authStore.fetchUser()
 
     toast.add({
@@ -354,6 +431,20 @@ onMounted(() => {
 .modal-header-custom {
   text-align: center;
   margin-bottom: 2rem;
+}
+
+.billing-alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 .header-badge {

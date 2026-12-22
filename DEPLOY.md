@@ -129,7 +129,56 @@ docker compose exec -T db pg_restore -U painel -d painel_proposta --clean --if-e
 docker compose exec -T backend tar -xzf - -C /app < backups/uploads-XXXX.tar.gz
 ```
 
-## 7. Atualizar a versão
+## 7. Subdomínios, Domínio Próprio (Cloudflare) e Pagamentos (Stripe)
+
+### Subdomínios e SSL Wildcard na Cloudflare + Easypanel/Traefik
+
+1. Na Cloudflare, crie dois registros DNS apontando para o IP da VPS (com **Proxy / nuvem laranja** ativo):
+   - `A` `@` → `IP_DA_VPS`
+   - `A` `*` → `IP_DA_VPS`
+2. Em **SSL/TLS → Origin Server**, gere um **Origin Certificate** cobrindo `seudominio.com.br` e `*.seudominio.com.br` e salve em `origin.pem` e `origin.key` na VPS.
+3. Em **SSL/TLS → Overview**, selecione **Full (strict)**.
+4. Execute o script na VPS (cria `/etc/easypanel/traefik/config/proposta-wildcard.yaml` sem sobrescrever o `main.yaml` do Easypanel):
+
+```bash
+chmod +x deploy/setup-wildcard-ssl.sh
+sudo ./deploy/setup-wildcard-ssl.sh seudominio.com.br origin.pem origin.key
+```
+
+5. Atualize o serviço `proposta_backend` (e opcionalmente o build arg `VITE_ROOT_DOMAIN` do frontend):
+
+```bash
+docker service update \
+  --env-add FRONTEND_URL=https://seudominio.com.br \
+  --env-add BASE_DOMAIN=seudominio.com.br \
+  --env-add CORS_ORIGINS=https://seudominio.com.br \
+  --env-add PUBLIC_LINKS_USE_TENANT_DOMAIN=true \
+  proposta_backend
+```
+
+### Domínio Próprio (planos Pro/Empresarial)
+
+Cada cliente configura seu domínio em **Minha Empresa → Marca e Domínio** e clica em **Verificar DNS**:
+- `CNAME` `propostas.cliente.com.br` → `seudominio.com.br`, ou
+- `TXT` `_painel.propostas.cliente.com.br` → `painel-verify=<id-da-empresa>` (obrigatório se usar proxy laranja na Cloudflare).
+
+Os links públicos (`/p/` e `/o/`) só passam a usar o domínio próprio depois que `dominio_verificado` estiver `true`.
+
+### Pagamentos recorrentes (Stripe)
+
+1. No **Super Admin → Configurações → Pagamentos SaaS (Stripe)**, preencha:
+   - `Stripe Publishable Key` (`pk_live_...` / `pk_test_...`)
+   - `Stripe Secret Key` (`sk_live_...` / `sk_test_...`)
+   - `Stripe Webhook Secret` (`whsec_...`)
+2. No painel do Stripe, crie um endpoint de webhook apontando para a **URL do Webhook** exibida na tela (`https://seudominio.com.br/api/billing/webhook`) e ative os eventos:
+   - `checkout.session.completed`
+   - `customer.subscription.updated`
+   - `customer.subscription.deleted`
+   - `invoice.paid`
+   - `invoice.payment_failed`
+3. Enquanto as chaves do Stripe não estiverem configuradas, planos pagos ficam em modo de **solicitação** (`plano_solicitado`) para aprovação manual no SuperAdmin — nenhum upgrade pago é liberado gratuitamente.
+
+## 8. Atualizar a versão
 
 ```bash
 cd /opt/painel-proposta

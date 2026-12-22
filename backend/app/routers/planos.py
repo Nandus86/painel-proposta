@@ -9,6 +9,7 @@ from app.models.plano import Plano
 from app.models.log_admin import LogAdmin
 from app.schemas.plano import PlanoResponse, PlanoCreate, PlanoUpdate, SolicitacaoPlano
 from app.core.dependencies import get_current_user, require_admin, require_superuser
+from app.services.stripe_billing import get_stripe_credentials
 
 router = APIRouter(prefix="/api/planos", tags=["Planos"])
 
@@ -88,9 +89,11 @@ async def solicitar_ou_alterar_plano(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Altera o plano da empresa ativa imediatamente.
-    Atualiza empresa.plano, limites de IA e status de pagamento.
-    Preparado para integração posterior com Stripe ou Asaas.
+    Gerencia troca de plano da empresa.
+    - Planos pagos NUNCA são ativados gratuitamente aqui:
+      * Se o Stripe estiver configurado, orienta usar POST /api/billing/checkout.
+      * Caso contrário, registra uma solicitação pendente para aprovação no SuperAdmin.
+    - Plano gratuito só pode ser aplicado diretamente se não houver assinatura Stripe ativa.
     """
     plano = await db.get(Plano, data.slug)
     if not plano or not plano.ativo:
@@ -106,6 +109,7 @@ async def solicitar_ou_alterar_plano(
     plano_anterior = empresa.plano
     if plano.slug == plano_anterior:
         return {
+            "mode": "atual",
             "message": f"Sua empresa já está no plano {plano.nome}",
             "plano": plano.slug,
             "detalhes": {
@@ -118,28 +122,66 @@ async def solicitar_ou_alterar_plano(
             }
         }
 
-    # Atualiza o plano da empresa e sincroniza limites
+    creds = await get_stripe_credentials(db)
+    is_paid = bool(plano.preco_mensal and float(plano.preco_mensal) > 0)
+
+    if is_paid:
+        if creds["enabled"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Planos pagos devem ser contratados pelo checkout Stripe.",
+            )
+
+        empresa.plano_solicitado = plano.slug
+        empresa.status_pagamento = "pendente"
+        db.add(LogAdmin(
+            empresa_id=empresa.id,
+            superadmin_id=current_user.id,
+            acao="solicitacao_plano",
+            detalhes={
+                "plano_anterior": plano_anterior,
+                "plano_solicitado": plano.slug,
+                "status": "pendente",
+            },
+        ))
+        await db.commit()
+        await db.refresh(empresa)
+
+        return {
+            "mode": "solicitacao",
+            "message": f"Solicitação para o plano {plano.nome} enviada! Nossa equipe entrará em contato para ativar.",
+            "plano": empresa.plano,
+            "plano_solicitado": plano.slug,
+        }
+
+    # Downgrade para plano gratuito: se há assinatura Stripe ativa, deve cancelar pelo portal
+    if empresa.stripe_subscription_id and empresa.stripe_subscription_status in ("active", "trialing", "past_due"):
+        raise HTTPException(
+            status_code=400,
+            detail="Para cancelar ou mudar para o plano Gratuito, gerencie sua assinatura pelo portal de faturamento.",
+        )
+
     empresa.plano = plano.slug
     empresa.plano_solicitado = None
+    empresa.plano_ciclo = None
     empresa.status_pagamento = "em_dia"
     empresa.ai_credits_limit = plano.ai_credits_limit
 
-    # Registrar log de auditoria
-    log = LogAdmin(
+    db.add(LogAdmin(
         empresa_id=empresa.id,
         superadmin_id=current_user.id,
         acao="alteracao_plano",
         detalhes={
             "plano_anterior": plano_anterior,
             "plano_novo": plano.slug,
-            "status": "em_dia"
+            "status": "em_dia",
         },
-    )
-    db.add(log)
+    ))
     await db.commit()
     await db.refresh(empresa)
 
     return {
+        "mode": "alterado",
         "message": f"Plano alterado com sucesso para {plano.nome}!",
         "plano": plano.slug,
         "detalhes": {
@@ -166,6 +208,7 @@ async def plano_atual(
         raise HTTPException(status_code=404, detail="Empresa não encontrada")
 
     plano = await db.get(Plano, empresa.plano)
+    creds = await get_stripe_credentials(db)
     plano_data = None
     if plano:
         plano_data = {
@@ -184,6 +227,11 @@ async def plano_atual(
     return {
         "plano": empresa.plano,
         "plano_solicitado": empresa.plano_solicitado,
+        "plano_ciclo": empresa.plano_ciclo,
         "status_pagamento": empresa.status_pagamento,
+        "stripe_subscription_status": empresa.stripe_subscription_status,
+        "plano_renovacao_em": empresa.plano_renovacao_em.isoformat() if empresa.plano_renovacao_em else None,
+        "stripe_enabled": creds["enabled"],
+        "has_portal": bool(empresa.stripe_customer_id and creds["enabled"]),
         "detalhes": plano_data,
     }
