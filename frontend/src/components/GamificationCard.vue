@@ -232,31 +232,20 @@ defineExpose({
 
 <style scoped>
 .gamification-card {
-  background: var(--bg-card);
+  background: var(--glass-bg);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-lg);
+  border-radius: var(--border-radius-md);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  gap: 1.15rem;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   position: relative;
   overflow: hidden;
   box-shadow: var(--glass-shadow);
 }
 
-.gamification-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #f59e0b, #10b981, var(--primary-500), #a855f7);
-}
-
-/* Header */
 .gamification-header {
   display: flex;
   justify-content: space-between;
@@ -268,102 +257,112 @@ defineExpose({
 .tier-badge-container {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .tier-badge-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-size: 1.25rem;
+  flex-shrink: 0;
 }
 
 .tier-badge-icon.gratuito {
-  background: linear-gradient(135deg, #78716c, #a8a29e);
-  color: white;
+  background: var(--surface-200);
+  color: var(--text-secondary);
 }
 .tier-badge-icon.inicial {
-  background: linear-gradient(135deg, #0284c7, #38bdf8);
-  color: white;
+  background: rgba(0, 99, 122, 0.14);
+  color: #00637A;
 }
 .tier-badge-icon.pro {
-  background: linear-gradient(135deg, #d97706, #fbbf24);
-  color: #1e1b4b;
+  background: rgba(var(--primary-rgb), 0.14);
+  color: var(--primary-500);
 }
 .tier-badge-icon.empresarial {
-  background: linear-gradient(135deg, #9333ea, #c084fc);
-  color: white;
+  background: var(--warning-container);
+  color: var(--on-warning-container);
+}
+
+:global(html.dark) .tier-badge-icon.pro {
+  background: rgba(130, 180, 255, 0.18);
+  color: #82B4FF;
+}
+:global(html.dark) .tier-badge-icon.inicial {
+  color: #7BD3EA;
 }
 
 .tier-info {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
 
 .tier-label-row {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
+  flex-wrap: wrap;
 }
 
 .tier-title {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-family: var(--font-headline);
+  font-size: 1.1rem;
+  font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 
 .tier-pill {
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.15rem 0.6rem;
+  border-radius: 9999px;
+  background: var(--surface-100);
   color: var(--text-secondary);
   border: 1px solid var(--border-color);
 }
 
 .tier-pill.pro {
-  background: rgba(var(--primary-rgb), 0.15);
-  color: var(--primary-600);
-  border-color: rgba(var(--primary-rgb), 0.3);
+  background: rgba(var(--primary-rgb), 0.12);
+  color: var(--primary-500);
+  border-color: rgba(var(--primary-rgb), 0.24);
+}
+
+:global(html.dark) .tier-pill.pro {
+  color: #82B4FF;
+  background: rgba(130, 180, 255, 0.16);
 }
 
 .tier-pill.empresarial {
-  background: rgba(168, 85, 247, 0.15);
-  color: #a855f7;
-  border-color: rgba(168, 85, 247, 0.3);
+  background: var(--warning-container);
+  color: var(--on-warning-container);
+  border-color: transparent;
 }
 
 .tier-subtitle {
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
 }
 
 .btn-upgrade-gamification {
-  background: linear-gradient(135deg, var(--primary-500), var(--primary-600)) !important;
+  background: var(--primary-500) !important;
   border: none !important;
-  color: white !important;
-  font-weight: 600 !important;
+  color: #ffffff !important;
+  font-weight: 500 !important;
   padding: 0.5rem 1rem !important;
-  border-radius: 8px !important;
-  box-shadow: var(--shadow-glow-primary) !important;
-  transition: all 0.2s ease !important;
+  border-radius: var(--border-radius) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 
 .btn-upgrade-gamification:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.08);
+  background: var(--primary-600) !important;
 }
 
-/* XP Section */
 .xp-section {
   display: flex;
   flex-direction: column;
@@ -375,6 +374,7 @@ defineExpose({
   justify-content: space-between;
   align-items: center;
   font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .xp-title {
@@ -385,7 +385,11 @@ defineExpose({
 }
 
 .xp-icon {
-  color: #f59e0b;
+  color: var(--primary-500);
+}
+
+:global(html.dark) .xp-icon {
+  color: #82B4FF;
 }
 
 .xp-percentage {
@@ -393,61 +397,67 @@ defineExpose({
   color: var(--primary-500);
 }
 
+:global(html.dark) .xp-percentage {
+  color: #82B4FF;
+}
+
 .xp-bar-track {
   width: 100%;
-  height: 8px;
-  background: var(--bg-card-hover);
-  border-radius: 10px;
+  height: 6px;
+  background: var(--surface-200);
+  border-radius: 9999px;
   overflow: hidden;
-  border: 1px solid var(--border-color);
 }
 
 .xp-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #f59e0b, #10b981, var(--primary-500));
-  border-radius: 10px;
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--primary-500);
+  border-radius: 9999px;
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Missions Grid */
+:global(html.dark) .xp-bar-fill {
+  background: #82B4FF;
+}
+
 .missions-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 
 .mission-item {
-  background: var(--bg-card-hover);
+  background: var(--surface-100);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.6rem 0.75rem;
+  border-radius: var(--border-radius-sm);
+  padding: 0.55rem 0.75rem;
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  transition: all 0.2s ease;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
 .mission-item.completed {
-  border-color: rgba(16, 185, 129, 0.3);
-  background: rgba(16, 185, 129, 0.05);
+  border-color: rgba(22, 121, 74, 0.25);
+  background: var(--success-container);
 }
 
 .mission-status-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-200);
   color: var(--text-muted);
 }
 
 .mission-item.completed .mission-status-icon {
-  background: #10b981;
-  color: white;
+  background: var(--success-500);
+  color: #ffffff;
 }
 
 .mission-details {
@@ -457,7 +467,7 @@ defineExpose({
 }
 
 .mission-title {
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -465,17 +475,22 @@ defineExpose({
 }
 
 .mission-item.completed .mission-title {
-  color: var(--text-primary);
+  color: var(--on-success-container);
   font-weight: 500;
 }
 
 .mission-reward {
-  font-size: 0.65rem;
-  color: #f59e0b;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
-/* Perks Footer */
+.mission-item.completed .mission-reward {
+  color: var(--on-success-container);
+  opacity: 0.85;
+}
+
 .perks-footer {
   display: flex;
   align-items: center;
@@ -488,12 +503,16 @@ defineExpose({
 .perk-item {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .perk-icon {
-  color: var(--primary-400);
-  font-size: 0.95rem;
+  color: var(--primary-500);
+  font-size: 0.9rem;
+}
+
+:global(html.dark) .perk-icon {
+  color: #82B4FF;
 }
 
 .perk-text {
@@ -501,6 +520,7 @@ defineExpose({
   align-items: center;
   gap: 0.35rem;
   font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .perk-label {
@@ -513,7 +533,11 @@ defineExpose({
 }
 
 .perk-val.active {
-  color: #10b981;
+  color: var(--success-500);
+}
+
+:global(html.dark) .perk-val.active {
+  color: #86EFAC;
 }
 
 @media (max-width: 768px) {

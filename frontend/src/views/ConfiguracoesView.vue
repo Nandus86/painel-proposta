@@ -707,13 +707,13 @@ export default {
 }
 
 .var-tag-code {
-  font-family: 'Courier New', monospace;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: 0.85rem;
   color: var(--primary-500);
-  background: rgba(243, 156, 18, 0.08);
-  padding: 0.1rem 0.4rem;
-  border-radius: 4px;
+  background: rgba(var(--primary-rgb), 0.1);
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
 }
 
 .empty-vars {

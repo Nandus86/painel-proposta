@@ -1,14 +1,15 @@
 <template>
   <AuthShell
-    :title="tenantEmpresa?.nome || APP_NAME"
-    :subtitle="tenantEmpresa ? 'Portal do cliente e equipe — Acesse sua conta' : 'Sistema de Propostas — Acesse sua conta'"
+    :title="tenantEmpresa?.nome || `Entrar no ${APP_NAME}`"
+    :subtitle="tenantEmpresa ? 'Portal do cliente e equipe — Acesse sua conta' : 'Acesse seu painel de propostas e orçamentos.'"
     :logo-url="tenantEmpresa?.logo_url || ''"
     :brand-color="tenantEmpresa?.cor_marca || ''"
     :brand-name="tenantEmpresa?.nome || ''"
+    icon="pi pi-bolt"
   >
     <form @submit.prevent="handleLogin" class="auth-form">
       <div class="field">
-        <label for="email">Email</label>
+        <label for="email">E-mail</label>
         <div class="input-wrapper">
           <i class="pi pi-envelope"></i>
           <InputText

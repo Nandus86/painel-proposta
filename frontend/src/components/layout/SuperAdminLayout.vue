@@ -1,5 +1,6 @@
 <template>
   <div class="app-layout">
+    <div class="sidebar-backdrop" :class="{ active: !sidebarCollapsed }" @click="sidebarCollapsed = true"></div>
     <SuperAdminSidebar :collapsed="sidebarCollapsed" @toggle="sidebarCollapsed = !sidebarCollapsed" />
     <div class="app-main" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
       <AppTopbar :collapsed="sidebarCollapsed" @toggle-sidebar="sidebarCollapsed = !sidebarCollapsed" />
@@ -15,17 +16,33 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import SuperAdminSidebar from './SuperAdminSidebar.vue'
 import AppTopbar from './AppTopbar.vue'
 
-const sidebarCollapsed = ref(false)
+const sidebarCollapsed = ref(window.innerWidth <= 768)
+
+function handleResize() {
+  sidebarCollapsed.value = window.innerWidth <= 768
+}
+
+onMounted(() => window.addEventListener('resize', handleResize))
+onUnmounted(() => window.removeEventListener('resize', handleResize))
 </script>
 
 <style scoped>
 .app-layout {
   display: flex;
   min-height: 100vh;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 19, 36, 0.35);
+  z-index: 99;
+  backdrop-filter: blur(4px);
 }
 
 .app-main {
@@ -35,7 +52,6 @@ const sidebarCollapsed = ref(false)
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: var(--surface-50); /* slightly different background for admin */
 }
 
 .app-main.sidebar-collapsed {
@@ -51,7 +67,11 @@ const sidebarCollapsed = ref(false)
 }
 
 @media (max-width: 768px) {
-  .app-main {
+  .sidebar-backdrop.active {
+    display: block;
+  }
+  .app-main,
+  .app-main.sidebar-collapsed {
     margin-left: 0;
   }
   .app-content {

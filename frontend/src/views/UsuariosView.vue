@@ -538,7 +538,7 @@ function getInitials(name) {
 
 function getAvatarGradient(name) {
   const gradients = [
-    'linear-gradient(135deg, #6366f1, #4f46e5)',
+    'linear-gradient(135deg, #0055D4, #0071E3)',
     'linear-gradient(135deg, #ec4899, #db2777)',
     'linear-gradient(135deg, #10b981, #059669)',
     'linear-gradient(135deg, #f59e0b, #d97706)',

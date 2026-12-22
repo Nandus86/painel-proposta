@@ -1,11 +1,5 @@
 <template>
   <div class="login-page">
-    <div class="bg-animation">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-    </div>
-
     <div class="login-container fade-in">
       <div class="login-card glass">
         <div class="login-header">
@@ -45,7 +39,7 @@ import { assetUrl } from '../utils/assetUrl'
 defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
-  icon: { type: String, default: 'pi pi-file-edit' },
+  icon: { type: String, default: 'pi pi-bolt' },
   logoUrl: { type: String, default: '' },
   brandColor: { type: String, default: '' },
   brandName: { type: String, default: '' },
@@ -60,64 +54,8 @@ const year = new Date().getFullYear()
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 1.5rem;
   position: relative;
-  overflow: hidden;
-}
-
-.bg-animation {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  animation: float 20s infinite ease-in-out;
-}
-
-.orb-1 {
-  width: 400px;
-  height: 400px;
-  background: rgba(var(--primary-rgb), 0.12);
-  top: -100px;
-  left: -100px;
-  animation-delay: 0s;
-}
-
-.orb-2 {
-  width: 350px;
-  height: 350px;
-  background: rgba(var(--accent-rgb), 0.08);
-  bottom: -100px;
-  right: -100px;
-  animation-delay: -7s;
-}
-
-.orb-3 {
-  width: 250px;
-  height: 250px;
-  background: rgba(var(--primary-rgb), 0.05);
-  top: 50%;
-  left: 50%;
-  animation-delay: -14s;
-}
-
-@keyframes float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(30px, -40px) scale(1.05); }
-  50% { transform: translate(-20px, 20px) scale(0.95); }
-  75% { transform: translate(40px, 30px) scale(1.02); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orb { animation: none; }
 }
 
 .login-container {
@@ -128,49 +66,59 @@ const year = new Date().getFullYear()
 }
 
 .login-card {
-  padding: 2.5rem;
+  padding: 2rem;
+  border-radius: var(--border-radius-lg);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--glass-shadow);
 }
 
 @media (max-width: 480px) {
-  .login-page { padding: 1rem; }
-  .login-card { padding: 1.75rem 1.25rem; }
+  .login-page {
+    padding: 1rem;
+  }
+  .login-card {
+    padding: 1.5rem 1.25rem;
+  }
 }
 
 .login-header {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
 }
 
 .logo-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary-500), var(--primary-700));
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primary-500);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 1rem;
-  box-shadow: var(--shadow-glow-primary);
+  margin: 0 auto 0.9rem;
+  box-shadow: var(--shadow-sm);
 }
 
 .logo-icon i {
-  font-size: 1.5rem;
-  color: white;
+  font-size: 1.25rem;
+  color: #ffffff;
 }
 
 .logo-img-wrap {
-  width: 72px;
-  height: 72px;
-  border-radius: 14px;
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
   background: var(--bg-card);
-  border: 2px solid var(--border-color);
+  border: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 1rem;
+  margin: 0 auto 0.9rem;
   padding: 0.4rem;
   overflow: hidden;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .tenant-logo-img {
@@ -180,23 +128,26 @@ const year = new Date().getFullYear()
 }
 
 .login-title {
-  font-size: 1.75rem;
-  font-weight: 800;
+  font-family: var(--font-headline);
+  font-size: 1.375rem;
+  font-weight: 600;
   color: var(--text-primary);
   letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .login-subtitle {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin-top: 0.35rem;
+  line-height: 1.4;
 }
 
 .login-copyright {
   text-align: center;
   font-size: 0.75rem;
   color: var(--text-muted);
-  margin-top: 0.75rem;
+  margin-top: 1rem;
 }
 </style>
 
@@ -205,21 +156,19 @@ const year = new Date().getFullYear()
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .auth-form .field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.35rem;
 }
 
 .auth-form .field label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .auth-form .label-row {
@@ -229,10 +178,14 @@ const year = new Date().getFullYear()
 }
 
 .auth-form .forgot-link {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--primary-500);
   text-decoration: none;
   font-weight: 500;
+}
+
+html.dark .auth-form .forgot-link {
+  color: var(--primary-400);
 }
 
 .auth-form .forgot-link:hover {
@@ -254,9 +207,10 @@ const year = new Date().getFullYear()
 }
 
 .auth-form .input-wrapper .p-inputtext {
-  padding-left: 2.5rem !important;
+  padding-left: 2.4rem !important;
   width: 100%;
-  height: 44px;
+  height: 42px;
+  border-radius: var(--border-radius-sm) !important;
 }
 
 .auth-form .toggle-password {
@@ -271,29 +225,29 @@ const year = new Date().getFullYear()
 }
 
 .auth-form .toggle-password:hover {
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .auth-message {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0.9rem;
   border-radius: var(--border-radius-sm);
   font-size: 0.85rem;
   line-height: 1.45;
 }
 
 .auth-message.error {
-  background: rgba(244, 63, 94, 0.1);
-  border: 1px solid rgba(244, 63, 94, 0.2);
-  color: var(--danger-400);
+  background: var(--danger-container);
+  border: 1px solid rgba(168, 56, 54, 0.2);
+  color: var(--on-danger-container);
 }
 
 .auth-message.success {
-  background: rgba(34, 197, 94, 0.1);
-  border: 1px solid rgba(34, 197, 94, 0.25);
-  color: var(--success-500, #16a34a);
+  background: var(--success-container);
+  border: 1px solid rgba(22, 121, 74, 0.2);
+  color: var(--on-success-container);
 }
 
 .auth-message i {
@@ -302,44 +256,49 @@ const year = new Date().getFullYear()
 
 .auth-btn {
   width: 100%;
-  height: 44px;
-  font-weight: 600 !important;
-  background: linear-gradient(135deg, var(--primary-500), var(--primary-700)) !important;
+  height: 42px;
+  font-weight: 500 !important;
+  background: var(--primary-500) !important;
   border: none !important;
-  box-shadow: var(--shadow-glow-primary);
-  margin-top: 0.5rem;
+  border-radius: var(--border-radius) !important;
+  color: #ffffff !important;
+  box-shadow: var(--shadow-sm);
+  margin-top: 0.35rem;
 }
 
 .auth-btn:hover {
-  background: linear-gradient(135deg, var(--primary-400), var(--primary-600)) !important;
+  background: var(--primary-600) !important;
 }
 
 .auth-footer {
   text-align: center;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-top: 1.25rem;
 }
 
 .auth-link {
   color: var(--primary-500) !important;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
-.auth-link:hover {
+html.dark .auth-link {
   color: var(--primary-400) !important;
+}
+
+.auth-link:hover {
   text-decoration: underline;
 }
 
 .shake-enter-active {
-  animation: auth-shake 0.4s ease;
+  animation: auth-shake 0.35s ease;
 }
 
 @keyframes auth-shake {
   0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-8px); }
-  50% { transform: translateX(8px); }
-  75% { transform: translateX(-4px); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
 }
 </style>

@@ -1,106 +1,106 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
-/* ===== CSS Custom Properties (Design Tokens) ===== */
+/* ===== Dekto — Mac Glass Minimalist Design Tokens ===== */
 :root {
-  /* Primary palette - Peach Yellow/Gold (between canary and gold) */
-  --primary-50: #fffcf0;
-  --primary-100: #fef3d6;
-  --primary-200: #fde2ad;
-  --primary-300: #fbcd83;
-  --primary-400: #f9b44b;
-  --primary-500: #f39c12;
-  /* Brand gold/peach */
-  --primary-600: #d6810a;
-  /* Hover */
-  --primary-700: #b06603;
-  /* Active */
-  --primary-800: #874d00;
-  --primary-900: #613700;
-  --primary-rgb: 243, 156, 18;
+  /* Typography */
+  --font-headline: 'Red Hat Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Accents from design specifications */
-  --accent-gold: #f39c12;
-  --accent-cyan: #06b6d4;
-  --accent-blue: #2563eb;
-  --accent-green: #16a34a;
-  --accent-red: #dc2626;
-  --accent-rgb: 249, 180, 75;
+  /* Primary palette - macOS Cobalt Blue */
+  --primary-50: #EDF3FF;
+  --primary-100: #D8E7FF;
+  --primary-200: #B8CEEE;
+  --primary-300: #82B4FF;
+  --primary-400: #3B82F6;
+  --primary-500: #0055D4;
+  --primary-600: #0071E3;
+  --primary-700: #0044AB;
+  --primary-800: #003280;
+  --primary-900: #002B66;
+  --primary-rgb: 0, 85, 212;
 
-  /* Warning - Amber */
-  --warning-400: #f59e0b;
-  --warning-500: #d97706;
+  /* Functional accents */
+  --accent-blue: #0055D4;
+  --accent-cyan: #00637A;
+  --accent-green: #16794A;
+  --accent-red: #A83836;
+  --accent-gold: #9A5B00;
+  --accent-rgb: 0, 113, 227;
 
-  /* Danger - Rose */
-  --danger-400: #f43f5e;
-  --danger-500: #e11d48;
-  --danger-600: #be123c;
+  /* Status semantics */
+  --success-500: #16794A;
+  --success-container: #DCFCE7;
+  --on-success-container: #14532D;
 
-  /* Neutrals - Tons de Cinzas para Tema Claro */
-  --surface-0: #ffffff;
-  /* Level 3 Surface (White) */
-  --surface-50: #f8f9fa;
-  /* Off-white */
-  --surface-100: #f1f3f5;
-  /* Panel Light Gray */
-  --surface-200: #e9ecef;
-  --surface-300: #dee2e6;
-  /* Level 4 / Hover */
-  --surface-400: #ced4da;
-  /* Borders standard */
-  --surface-500: #adb5bd;
-  /* Placeholders / Muted icons */
-  --surface-600: #6c757d;
-  /* Muted Text */
-  --surface-700: #495057;
-  /* Secondary Text */
-  --surface-800: #212529;
-  /* Primary Text */
-  --surface-900: #121416;
-  /* Headings */
+  --warning-400: #D97706;
+  --warning-500: #9A5B00;
+  --warning-container: #FEF3C7;
+  --on-warning-container: #78350F;
+
+  --danger-400: #C84542;
+  --danger-500: #A83836;
+  --danger-600: #871F21;
+  --danger-container: #FFDAD7;
+  --on-danger-container: #6E0A12;
+
+  /* Neutrals - Glacial Ice Blue (Light Default) */
+  --surface-0: #FFFFFF;
+  --surface-50: #F5F8FF;
+  --surface-100: #EFF4FF;
+  --surface-200: #E5EEFF;
+  --surface-300: #DCE9FF;
+  --surface-400: #D2E4FF;
+  --surface-500: #B8CEEE;
+  --surface-600: #5A7DA9;
+  --surface-700: #445E7E;
+  --surface-800: #133463;
+  --surface-900: #0B2545;
 
   /* Semantic (Light Theme Default) */
-  --bg-app: #f4f4f5;
-  --bg-sidebar: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #fafafa;
-  --bg-input: #ffffff;
-  --border-color: #e4e4e7;
-  --border-color-hover: #d4d4d8;
+  --bg-app: #EDF3FF;
+  --bg-sidebar: rgba(255, 255, 255, 0.76);
+  --bg-card: rgba(255, 255, 255, 0.78);
+  --bg-card-hover: rgba(255, 255, 255, 0.92);
+  --bg-input: rgba(255, 255, 255, 0.9);
+  --border-color: rgba(184, 206, 238, 0.55);
+  --border-color-hover: rgba(90, 125, 169, 0.55);
 
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
-  --text-muted: #71717a;
+  --text-primary: #0B2545;
+  --text-secondary: #445E7E;
+  --text-muted: #5A7DA9;
+  --text-color: #0B2545;
 
-  /* Glassmorphism for Light Mode */
-  --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(228, 228, 231, 0.6);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
-  --glass-blur: blur(16px);
+  /* Frosted Glassmorphism (Light Mode) */
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.90);
+  --glass-border: rgba(184, 206, 238, 0.55);
+  --glass-shadow: 0 8px 30px rgba(11, 37, 69, 0.05);
+  --glass-blur: blur(20px);
 
-  /* Layout */
-  --sidebar-width: 250px;
+  /* Layout & Shapes (macOS smooth radii) */
+  --sidebar-width: 248px;
   --sidebar-collapsed-width: 72px;
   --topbar-height: 64px;
-  --border-radius: 8px;
-  /* Linear style comfortable border-radius is 6px to 8px */
-  --border-radius-sm: 6px;
-  --border-radius-lg: 12px;
+  --border-radius-sm: 8px;
+  --border-radius: 12px;
+  --border-radius-md: 16px;
+  --border-radius-lg: 20px;
+  --border-radius-xl: 24px;
 
-  /* Transitions */
-  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Motion */
+  --transition-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
+  --transition-normal: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-slow: 300ms cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
-  --shadow-xl: 0 20px 48px rgba(0, 0, 0, 0.12);
-  --shadow-glow-primary: 0 0 16px rgba(243, 156, 18, 0.2);
-  --shadow-glow-accent: 0 0 16px rgba(249, 180, 75, 0.15);
-  --shadow-glow-gold: 0 0 16px rgba(243, 156, 18, 0.1);
+  /* Shadows (subtle diffused macOS elevation) */
+  --shadow-sm: 0 1px 3px rgba(11, 37, 69, 0.06);
+  --shadow-md: 0 8px 30px rgba(11, 37, 69, 0.05);
+  --shadow-lg: 0 16px 40px rgba(11, 37, 69, 0.09);
+  --shadow-xl: 0 24px 48px rgba(11, 37, 69, 0.12);
+  --shadow-glow-primary: 0 2px 8px rgba(var(--primary-rgb), 0.22);
+  --shadow-glow-accent: 0 2px 8px rgba(var(--accent-rgb), 0.16);
+  --shadow-glow-gold: 0 2px 8px rgba(154, 91, 0, 0.14);
 
-  /* PrimeVue Core tokens mapping to ensure integration */
+  /* PrimeVue Core tokens mapping */
   --p-primary-50: var(--primary-50);
   --p-primary-100: var(--primary-100);
   --p-primary-200: var(--primary-200);
@@ -111,8 +111,9 @@
   --p-primary-700: var(--primary-700);
   --p-primary-800: var(--primary-800);
   --p-primary-900: var(--primary-900);
-  --p-primary-950: var(--primary-900);
+  --p-primary-950: #00142A;
 
+  --p-surface-0: var(--surface-0);
   --p-surface-50: var(--surface-50);
   --p-surface-100: var(--surface-100);
   --p-surface-200: var(--surface-200);
@@ -126,38 +127,51 @@
   --p-surface-950: var(--surface-900);
 }
 
-/* ===== Dark Mode Theme ===== */
+/* ===== Dark Mode Theme (Deep Obsidian-Blue Glass) ===== */
 html.dark {
-  /* Semantic (Dark Theme) */
-  --bg-app: #0a0a0b;
-  --bg-sidebar: #121214;
-  --bg-card: #121214;
-  --bg-card-hover: #1a1a1c;
-  --bg-input: #1a1a1c;
-  --border-color: #2a2a2d;
-  --border-color-hover: #333333;
+  --bg-app: #071324;
+  --bg-sidebar: rgba(11, 28, 48, 0.78);
+  --bg-card: rgba(16, 36, 62, 0.74);
+  --bg-card-hover: rgba(23, 46, 77, 0.88);
+  --bg-input: rgba(4, 13, 26, 0.88);
+  --border-color: rgba(36, 74, 115, 0.55);
+  --border-color-hover: rgba(84, 119, 164, 0.65);
 
-  --text-primary: #ffffff;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text-primary: #D7E6FF;
+  --text-secondary: #94B3DC;
+  --text-muted: #6E93C1;
+  --text-color: #D7E6FF;
+  --primary-400: #82B4FF;
 
-  /* Glassmorphism for Dark Mode */
-  --glass-bg: rgba(18, 18, 20, 0.8);
-  --glass-border: rgba(42, 42, 45, 0.6);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  
+  --success-container: rgba(22, 121, 74, 0.22);
+  --on-success-container: #86EFAC;
+  --warning-container: rgba(154, 91, 0, 0.24);
+  --on-warning-container: #FDE68A;
+  --danger-container: rgba(135, 31, 33, 0.34);
+  --on-danger-container: #FFB3AE;
+
+  /* Frosted Glassmorphism (Dark Mode) */
+  --glass-bg: rgba(16, 36, 62, 0.76);
+  --glass-bg-strong: rgba(16, 36, 62, 0.92);
+  --glass-border: rgba(36, 74, 115, 0.55);
+  --glass-shadow: 0 8px 32px rgba(4, 13, 26, 0.38);
+
+  --shadow-sm: 0 1px 3px rgba(4, 13, 26, 0.35);
+  --shadow-md: 0 8px 28px rgba(4, 13, 26, 0.38);
+  --shadow-lg: 0 16px 40px rgba(4, 13, 26, 0.48);
+
   /* Invert surface colors for dark mode */
-  --surface-0: #121416;
-  --surface-50: #212529;
-  --surface-100: #495057;
-  --surface-200: #6c757d;
-  --surface-300: #adb5bd;
-  --surface-400: #ced4da;
-  --surface-500: #dee2e6;
-  --surface-600: #e9ecef;
-  --surface-700: #f1f3f5;
-  --surface-800: #f8f9fa;
-  --surface-900: #ffffff;
+  --surface-0: #040D1A;
+  --surface-50: #0B1C30;
+  --surface-100: #10243E;
+  --surface-200: #172E4D;
+  --surface-300: #1E385B;
+  --surface-400: #244A73;
+  --surface-500: #5477A4;
+  --surface-600: #94B3DC;
+  --surface-700: #B0C7F5;
+  --surface-800: #C8DBFB;
+  --surface-900: #D7E6FF;
 }
 
 /* ===== Global Reset & Base ===== */
@@ -176,16 +190,19 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-feature-settings: "cv01" 1, "ss03" 1;
-  /* Enable Inter Variable alternate alternate letterforms */
+  font-family: var(--font-body);
   background: var(--bg-app);
   color: var(--text-primary);
   min-height: 100vh;
   overflow-x: hidden;
 }
 
-/* Animated gradient background */
+h1, h2, h3 {
+  font-family: var(--font-headline);
+  letter-spacing: -0.02em;
+}
+
+/* Ambient macOS frosted canvas blooms */
 body::before {
   content: '';
   position: fixed;
@@ -194,18 +211,18 @@ body::before {
   width: 100%;
   height: 100%;
   background:
-    radial-gradient(ellipse at 10% 0%, rgba(var(--primary-rgb), 0.05) 0%, transparent 50%),
-    radial-gradient(ellipse at 90% 100%, rgba(var(--accent-rgb), 0.04) 0%, transparent 60%),
-    radial-gradient(ellipse at 50% 50%, rgba(var(--primary-rgb), 0.02) 0%, transparent 70%);
+    radial-gradient(ellipse 70% 55% at 10% 0%, rgba(0, 113, 227, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 10%, rgba(145, 180, 228, 0.35), transparent 60%),
+    radial-gradient(ellipse 65% 55% at 50% 100%, rgba(180, 204, 254, 0.40), transparent 65%);
   pointer-events: none;
   z-index: 0;
 }
 
 html.dark body::before {
   background:
-    radial-gradient(ellipse at 10% 0%, rgba(var(--primary-rgb), 0.03) 0%, transparent 50%),
-    radial-gradient(ellipse at 90% 100%, rgba(var(--accent-rgb), 0.02) 0%, transparent 60%),
-    radial-gradient(ellipse at 50% 50%, rgba(var(--primary-rgb), 0.01) 0%, transparent 70%);
+    radial-gradient(ellipse 70% 55% at 10% 0%, rgba(0, 85, 212, 0.24), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 10%, rgba(36, 74, 115, 0.35), transparent 60%),
+    radial-gradient(ellipse 65% 55% at 50% 100%, rgba(16, 36, 62, 0.55), transparent 65%);
 }
 
 #app {
@@ -225,41 +242,60 @@ html.dark body::before {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--surface-600);
-  border-radius: 3px;
+  background: rgba(90, 125, 169, 0.35);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--surface-500);
+  background: rgba(90, 125, 169, 0.55);
 }
 
 /* ===== Links ===== */
 a {
-  color: var(--primary-400);
+  color: var(--primary-500);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
+html.dark a {
+  color: var(--primary-400);
+}
+
 a:hover {
-  color: var(--primary-300);
+  color: var(--primary-600);
+}
+
+html.dark a:hover {
+  color: #AFC7F8;
 }
 
 /* ===== Utility Classes ===== */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
 .glass {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-md);
   box-shadow: var(--glass-shadow);
 }
 
 .card {
   background: var(--bg-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-md);
   padding: 1.5rem;
-  transition: all var(--transition-normal);
+  box-shadow: var(--glass-shadow);
+  transition: background-color var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
 }
 
 .card:hover {
@@ -268,15 +304,14 @@ a:hover {
 }
 
 .fade-in {
-  animation: fadeIn 0.4s ease-out;
+  animation: fadeIn 0.28s var(--transition-normal);
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -286,9 +321,8 @@ a:hover {
 @keyframes slideInLeft {
   from {
     opacity: 0;
-    transform: translateX(-16px);
+    transform: translateX(-14px);
   }
-
   to {
     opacity: 1;
     transform: translateX(0);
@@ -298,9 +332,8 @@ a:hover {
 @keyframes slideInRight {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateX(14px);
   }
-
   to {
     opacity: 1;
     transform: translateX(0);
@@ -308,74 +341,157 @@ a:hover {
 }
 
 .shadow-glow {
-  box-shadow: 0 0 15px rgba(var(--primary-rgb), 0.4);
-  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .shadow-glow:hover {
-  box-shadow: 0 0 25px rgba(var(--primary-rgb), 0.6);
-  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.24);
+  transform: translateY(-1px);
 }
 
 .glass-panel {
-  background: rgba(18, 18, 20, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(42, 42, 45, 0.5);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--border-radius-md);
 }
 
-@keyframes pulse-glow {
-
-  0%,
-  100% {
-    box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.2);
-  }
-
-  50% {
-    box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.4);
-  }
+/* Shared monospace doc number pill */
+.numero-badge {
+  font-family: var(--font-mono) !important;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary-500);
+  background: rgba(var(--primary-rgb), 0.1);
+  padding: 0.18rem 0.45rem;
+  border-radius: 6px;
+  display: inline-block;
 }
 
-/* ===== PrimeVue Overrides for Dark Theme ===== */
+html.dark .numero-badge {
+  color: var(--primary-400);
+  background: rgba(130, 180, 255, 0.15);
+}
+
+/* ===== PrimeVue Overrides for Mac Glass Minimalist ===== */
 .p-button {
-  border-radius: var(--border-radius-sm) !important;
+  border-radius: var(--border-radius) !important;
+  font-family: var(--font-body) !important;
   font-weight: 500 !important;
-  transition: all var(--transition-fast) !important;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast) !important;
 }
 
-.p-datatable .p-datatable-tbody>tr {
-  transition: background var(--transition-fast);
+.p-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.p-button.p-button-rounded {
+  border-radius: 9999px !important;
+}
+
+.p-datatable {
+  background: transparent !important;
+  color: var(--text-primary);
+}
+
+.p-datatable .p-datatable-header {
+  background: transparent !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  color: var(--text-primary) !important;
+  padding: 1rem 1.25rem !important;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background: rgba(239, 244, 255, 0.55) !important;
+  color: var(--text-secondary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark .p-datatable .p-datatable-thead > tr > th {
+  background: rgba(11, 28, 48, 0.55) !important;
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  transition: background-color var(--transition-fast);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  border-color: var(--border-color) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 .p-datatable-striped .p-datatable-tbody > tr:nth-child(even) {
-  background: var(--bg-card) !important;
+  background: rgba(var(--primary-rgb), 0.025) !important;
 }
 
 .p-datatable-striped .p-datatable-tbody > tr:nth-child(odd) {
-  background: var(--bg-app) !important;
+  background: transparent !important;
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: rgba(var(--primary-rgb), 0.055) !important;
 }
 
 .p-dialog {
+  background: var(--glass-bg-strong) !important;
+  color: var(--text-primary) !important;
   border-radius: var(--border-radius-lg) !important;
   border: 1px solid var(--border-color) !important;
-  backdrop-filter: var(--glass-blur);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.p-dialog .p-dialog-header,
+.p-dialog .p-dialog-content,
+.p-dialog .p-dialog-footer {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+.p-popover {
+  background: var(--glass-bg-strong) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--border-radius-md) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-lg) !important;
 }
 
 .p-inputtext,
 .p-select,
-.p-textarea {
+.p-textarea,
+.p-inputnumber-input {
   border-radius: var(--border-radius-sm) !important;
   border-color: var(--border-color) !important;
   background: var(--bg-input) !important;
   color: var(--text-primary) !important;
-  transition: all var(--transition-fast) !important;
+  font-family: var(--font-body) !important;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast) !important;
 }
 
 .p-inputtext:focus,
 .p-select:focus,
-.p-textarea:focus {
+.p-select.p-focus,
+.p-textarea:focus,
+.p-inputnumber-input:focus {
   border-color: var(--primary-500) !important;
-  box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.2) !important;
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.16) !important;
+  outline: none !important;
+}
+
+.p-tag {
+  border-radius: 9999px !important;
+  font-weight: 500 !important;
+  font-size: 0.75rem !important;
+  padding: 0.2rem 0.65rem !important;
 }
 
 .p-toast {
@@ -385,12 +501,12 @@ a:hover {
 /* ===== Page Transition ===== */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(6px);
 }
 
 .page-leave-to {
@@ -398,17 +514,25 @@ a:hover {
   transform: translateY(-4px);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .page-enter-active,
+  .page-leave-active {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* ===== Responsive Tables & Mobile Density ===== */
 .table-card,
 .content-card {
   max-width: 100%;
   position: relative;
-  border-radius: var(--border-radius-lg);
+  border-radius: var(--border-radius-md);
   overflow-x: auto !important;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Ensure PrimeVue DataTable containers allow horizontal scroll smoothly */
 .p-datatable {
   max-width: 100%;
   position: relative;
@@ -422,19 +546,16 @@ a:hover {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Prevent columns from crunching into unreadable vertical single letters */
 .p-datatable .p-datatable-table {
   min-width: 680px;
 }
 
-/* More compact tables with fewer columns */
 .p-datatable-sm .p-datatable-table,
 .p-datatable.compact .p-datatable-table,
 .table-responsive table {
   min-width: 520px;
 }
 
-/* Horizontal scrollbar styling for tables */
 .p-datatable .p-datatable-table-container::-webkit-scrollbar,
 .p-datatable .p-datatable-wrapper::-webkit-scrollbar,
 .table-card::-webkit-scrollbar,
@@ -446,7 +567,7 @@ a:hover {
 .p-datatable .p-datatable-wrapper::-webkit-scrollbar-track,
 .table-card::-webkit-scrollbar-track,
 .table-responsive::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.04);
+  background: rgba(0, 0, 0, 0.03);
   border-radius: 4px;
 }
 
@@ -454,7 +575,7 @@ a:hover {
 .p-datatable .p-datatable-wrapper::-webkit-scrollbar-thumb,
 .table-card::-webkit-scrollbar-thumb,
 .table-responsive::-webkit-scrollbar-thumb {
-  background: var(--surface-400);
+  background: rgba(90, 125, 169, 0.35);
   border-radius: 4px;
 }
 
@@ -462,25 +583,19 @@ a:hover {
 .p-datatable .p-datatable-wrapper::-webkit-scrollbar-thumb:hover,
 .table-card::-webkit-scrollbar-thumb:hover,
 .table-responsive::-webkit-scrollbar-thumb:hover {
-  background: var(--surface-500);
+  background: rgba(90, 125, 169, 0.55);
 }
 
-/* Table header responsiveness */
-.p-datatable-header {
-  padding: 1rem 1.25rem !important;
-}
-
-/* Mobile & Tablet Density - "Zoom out" / compact scale */
 @media (max-width: 960px) {
   .p-datatable {
     font-size: 0.85rem;
   }
-  
+
   .p-datatable .p-datatable-thead > tr > th {
     padding: 0.65rem 0.75rem !important;
-    font-size: 0.8rem !important;
+    font-size: 0.78rem !important;
   }
-  
+
   .p-datatable .p-datatable-tbody > tr > td {
     padding: 0.55rem 0.75rem !important;
     font-size: 0.85rem !important;
@@ -488,7 +603,6 @@ a:hover {
 }
 
 @media (max-width: 768px) {
-  /* Mobile table density - smaller visual zoom */
   .p-datatable {
     font-size: 0.8rem !important;
   }
@@ -496,7 +610,6 @@ a:hover {
   .p-datatable .p-datatable-thead > tr > th {
     padding: 0.5rem 0.6rem !important;
     font-size: 0.72rem !important;
-    letter-spacing: 0.3px;
     white-space: nowrap !important;
   }
 
@@ -506,7 +619,6 @@ a:hover {
     white-space: nowrap;
   }
 
-  /* Header adjustments on mobile */
   .p-datatable-header,
   .custom-table .p-datatable-header {
     padding: 0.75rem !important;
@@ -532,7 +644,6 @@ a:hover {
     width: 100% !important;
   }
 
-  /* Action buttons compact size on mobile */
   .action-buttons,
   .p-datatable-tbody td .action-buttons,
   .p-datatable-tbody td .flex.gap-2,
@@ -556,20 +667,19 @@ a:hover {
     font-size: 0.8rem !important;
   }
 
-  /* Compact badges & tags on mobile */
   .status-tag,
   .status-badge,
   .type-badge,
   .category-tag,
   .p-tag {
-    font-size: 0.65rem !important;
-    padding: 0.15rem 0.4rem !important;
+    font-size: 0.68rem !important;
+    padding: 0.15rem 0.45rem !important;
     line-height: 1.2 !important;
   }
 
   .numero-badge {
-    font-size: 0.75rem !important;
-    padding: 0.15rem 0.35rem !important;
+    font-size: 0.72rem !important;
+    padding: 0.15rem 0.38rem !important;
   }
 
   .cell-primary {
@@ -580,7 +690,6 @@ a:hover {
     font-size: 0.7rem !important;
   }
 
-  /* Plain tables (public proposals, budgets, previews) */
   .table-responsive {
     width: 100%;
     overflow-x: auto;
@@ -603,7 +712,6 @@ a:hover {
 }
 
 @media (max-width: 480px) {
-  /* Ultra-small mobile screens */
   .p-datatable {
     font-size: 0.75rem !important;
   }
@@ -658,13 +766,15 @@ a:hover {
 
   .mobile-card {
     background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border-color);
-    border-radius: var(--border-radius-lg);
+    border-radius: var(--border-radius-md);
     padding: 1rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--glass-shadow);
   }
 
   .mobile-card-header {
@@ -683,8 +793,9 @@ a:hover {
   }
 
   .mobile-card-title {
+    font-family: var(--font-headline);
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-primary);
     line-height: 1.3;
     word-break: break-word;
@@ -723,7 +834,12 @@ a:hover {
 
   .mobile-card-price {
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
+    color: var(--primary-500);
+    font-variant-numeric: tabular-nums;
+  }
+
+  html.dark .mobile-card-price {
     color: var(--primary-400);
   }
 
@@ -750,10 +866,11 @@ a:hover {
     flex-direction: column;
     align-items: center;
     gap: 0.5rem;
-    border-radius: var(--border-radius-lg);
+    border-radius: var(--border-radius-md);
     color: var(--text-muted);
     background: var(--bg-card);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     border: 1px dashed var(--border-color);
   }
 }
-

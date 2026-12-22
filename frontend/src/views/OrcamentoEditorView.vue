@@ -356,11 +356,8 @@ onMounted(fetchData);
 }
 
 .total-value {
-  color: var(--primary-600) !important;
-}
-
-.shadow-glow {
-  box-shadow: var(--shadow-glow-primary);
+  color: var(--primary-500) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 :deep(.p-datatable .p-datatable-thead > tr > th) {

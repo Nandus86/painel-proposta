@@ -168,7 +168,7 @@
               <label>Cor da Marca (HEX)</label>
               <div style="display: flex; gap: 10px; align-items: center;">
                 <input type="color" v-model="empresa.cor_marca" :disabled="!authStore.isAdmin" style="width: 40px; height: 40px; border: none; background: none; cursor: pointer;" />
-                <InputText v-model="empresa.cor_marca" :disabled="!authStore.isAdmin" placeholder="#f39c12" />
+                <InputText v-model="empresa.cor_marca" :disabled="!authStore.isAdmin" placeholder="#0055D4" />
               </div>
             </div>
             <div class="field span-2">

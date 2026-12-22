@@ -2,8 +2,8 @@
   <div class="propostas-view fade-in">
     <div class="page-header mb-4">
       <div class="header-info">
-        <h2 class="m-0">Propostas Comerciais</h2>
-        <p class="text-muted">Gerencie e acompanhe seus orçamentos</p>
+        <h2 class="m-0">Propostas comerciais</h2>
+        <p class="text-muted">Acompanhe envios, visualizações dos clientes e aceites em tempo real.</p>
       </div>
       <div class="header-actions">
         <Button label="Nova Proposta" icon="pi pi-plus" class="shadow-glow" @click="handleNovoClick" :loading="checkLoading" />
@@ -21,6 +21,42 @@
         </Popover>
       </div>
     </div>
+
+    <!-- Summary Strip -->
+    <section aria-label="Resumo de propostas" class="summary-strip">
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-label">Em aberto</span>
+          <i class="pi pi-send summary-icon primary"></i>
+        </div>
+        <p class="summary-value tabular-nums">{{ formatCurrency(summaryStats.abertoValor) }}</p>
+        <span class="summary-sub tabular-nums">{{ summaryStats.abertoCount }} propostas enviadas</span>
+      </article>
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-label">Aprovadas</span>
+          <i class="pi pi-check-circle summary-icon success"></i>
+        </div>
+        <p class="summary-value tabular-nums">{{ formatCurrency(summaryStats.aprovadasValor) }}</p>
+        <span class="summary-sub success tabular-nums">{{ summaryStats.aprovadasCount }} fechadas</span>
+      </article>
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-label">Rascunhos</span>
+          <i class="pi pi-file-edit summary-icon warning"></i>
+        </div>
+        <p class="summary-value tabular-nums">{{ summaryStats.rascunhosCount }}</p>
+        <span class="summary-sub">Em elaboração</span>
+      </article>
+      <article class="summary-card">
+        <div class="summary-top">
+          <span class="summary-label">Valor total</span>
+          <i class="pi pi-chart-line summary-icon"></i>
+        </div>
+        <p class="summary-value tabular-nums">{{ formatCurrency(summaryStats.totalValor) }}</p>
+        <span class="summary-sub tabular-nums">{{ propostas.length }} propostas listadas</span>
+      </article>
+    </section>
 
     <!-- Desktop Table View -->
     <div class="desktop-table-container">
@@ -181,7 +217,7 @@
 <script setup>
 import { errorMessage } from '@/utils/errors'
 import { statusLabel, statusSeverity } from '@/utils/status';
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useToast } from 'primevue/usetoast';
 import { useConfirm } from 'primevue/useconfirm';
@@ -201,6 +237,30 @@ const confirm = useConfirm();
 
 const propostas = ref([]);
 const loading = ref(false);
+
+const summaryStats = computed(() => {
+  const list = propostas.value || [];
+  let abertoCount = 0;
+  let abertoValor = 0;
+  let aprovadasCount = 0;
+  let aprovadasValor = 0;
+  let rascunhosCount = 0;
+  let totalValor = 0;
+  for (const p of list) {
+    const val = Number(p.valor_total) || 0;
+    totalValor += val;
+    if (p.status === 'enviada' || p.status === 'em_analise') {
+      abertoCount += 1;
+      abertoValor += val;
+    } else if (p.status === 'aceita') {
+      aprovadasCount += 1;
+      aprovadasValor += val;
+    } else if (p.status === 'rascunho') {
+      rascunhosCount += 1;
+    }
+  }
+  return { abertoCount, abertoValor, aprovadasCount, aprovadasValor, rascunhosCount, totalValor };
+});
 const totalRecords = ref(0);
 const filters = ref({
   search: '',
@@ -399,15 +459,94 @@ onMounted(() => {
 }
 
 .header-info h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  background: linear-gradient(135deg, var(--primary-300), var(--accent-400));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-family: var(--font-headline);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+.summary-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  box-shadow: var(--glass-shadow);
+}
+
+.summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.summary-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.summary-icon {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.summary-icon.primary { color: var(--primary-500); }
+.summary-icon.success { color: var(--success-500); }
+.summary-icon.warning { color: var(--warning-500); }
+
+:global(html.dark) .summary-icon.primary { color: #82B4FF; }
+:global(html.dark) .summary-icon.success { color: #86EFAC; }
+:global(html.dark) .summary-icon.warning { color: #FCD34D; }
+
+.summary-value {
+  font-family: var(--font-headline);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.summary-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.summary-sub.success {
+  color: var(--success-500);
+}
+
+:global(html.dark) .summary-sub.success {
+  color: #86EFAC;
+}
+
+@media (max-width: 1024px) {
+  .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-strip {
+    grid-template-columns: 1fr;
+  }
 }
 
 .table-card {
-  border-radius: var(--border-radius-lg);
+  border-radius: var(--border-radius-md);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   padding: 0;
@@ -415,48 +554,37 @@ onMounted(() => {
 
 .custom-table :deep(.p-datatable-header) {
   background: transparent;
-  border: none;
-  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  padding: 1.15rem 1.25rem;
 }
 
 .table-title {
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .search-input {
   width: 300px;
   max-width: 100%;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.numero-badge {
-  background: rgba(99, 102, 241, 0.1);
-  color: var(--primary-400);
-  padding: 0.25rem 0.5rem;
-  border-radius: 6px;
-  font-family: monospace;
-  font-weight: 700;
+  border-radius: var(--border-radius-sm);
 }
 
 .status-tag {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.shadow-glow {
-  box-shadow: var(--shadow-glow-primary);
+  font-size: 0.72rem;
+  font-weight: 500;
 }
 
 .text-primary {
-  color: var(--primary-400);
+  color: var(--primary-500);
+}
+
+:global(html.dark) .text-primary {
+  color: #82B4FF;
 }
 
 .pdf-container {
-  border-radius: 8px;
+  border-radius: var(--border-radius-sm);
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-sm);
 }
 </style>

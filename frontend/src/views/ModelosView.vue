@@ -217,7 +217,7 @@ import api from '../services/api'
 
 const VAR_COLORS = {
   cliente: '#3b82f6',
-  empresa: '#f39c12',
+  empresa: '#0055D4',
   proposta: '#16a34a',
   itens: '#8b5cf6',
   vendedor: '#ec4899',

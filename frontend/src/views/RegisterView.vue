@@ -339,22 +339,22 @@ async function handleRegister() {
   height: 20px;
 }
 .checkbox-item :deep(.p-checkbox-box.p-highlight) {
-  background-color: #6366f1;
-  border-color: #6366f1;
+  background-color: var(--primary-500);
+  border-color: var(--primary-500);
 }
 
 .register-btn {
-  background-color: #6366f1 !important;
-  color: white !important;
+  background-color: var(--primary-500) !important;
+  color: #ffffff !important;
   border: none !important;
   padding: 0.85rem;
-  font-weight: 600;
-  border-radius: 8px;
+  font-weight: 500;
+  border-radius: var(--border-radius) !important;
   width: 100%;
 }
 
 .register-btn:hover {
-  background-color: #4f46e5 !important;
+  background-color: var(--primary-600) !important;
 }
 
 

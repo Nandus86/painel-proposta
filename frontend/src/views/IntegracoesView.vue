@@ -19,32 +19,36 @@ import WhatsAppConnect from '../components/WhatsAppConnect.vue'
 
 <style scoped>
 .page-header {
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 .page-header h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text-color);
+  font-family: var(--font-headline);
+  font-size: 1.375rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 .page-desc {
-  color: var(--text-muted);
-  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
 }
 .content-card {
-  padding: 2rem;
-  border-radius: 12px;
+  padding: 1.75rem;
+  border-radius: var(--border-radius-md);
 }
 .section-title {
+  font-family: var(--font-headline);
   font-size: 1.1rem;
   font-weight: 600;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
+  color: var(--text-primary);
 }
 .section-desc {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  margin-bottom: 1.5rem;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  margin-bottom: 1.25rem;
 }
 </style>

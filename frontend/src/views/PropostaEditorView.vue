@@ -679,16 +679,13 @@ onMounted(fetchData);
 }
 
 .total-value {
-  color: var(--primary-600) !important;
+  color: var(--primary-500) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 .sticky-actions {
   position: sticky;
   top: 2rem;
-}
-
-.shadow-glow {
-  box-shadow: var(--shadow-glow-primary);
 }
 
 :deep(.p-datatable .p-datatable-thead > tr > th) {

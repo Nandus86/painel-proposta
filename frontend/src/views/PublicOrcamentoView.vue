@@ -1,122 +1,173 @@
 <template>
-  <div class="public-view surface-200 min-h-screen py-4 md:py-8 flex justify-content-center">
-    
-    <div v-if="loading" class="flex justify-content-center align-items-center h-screen w-full">
+  <div class="public-page min-h-screen">
+    <!-- Sticky frosted glass bar -->
+    <header v-if="!loading && !error && orcamento" class="public-topbar">
+      <div class="public-topbar-inner">
+        <div class="topbar-brand">
+          <img
+            v-if="orcamento.empresa.logo_url"
+            :src="backendUrl(orcamento.empresa.logo_url)"
+            alt="Logo"
+            class="topbar-logo"
+          />
+          <div
+            v-else
+            class="topbar-brand-icon"
+            :style="{ background: orcamento?.empresa?.cor_marca || 'var(--primary-500)' }"
+          >
+            <i class="pi pi-bolt"></i>
+          </div>
+          <div class="topbar-brand-text">
+            <span class="topbar-company">{{ orcamento.empresa.nome_fantasia || orcamento.empresa.razao_social }}</span>
+            <span class="topbar-doc-num tabular-nums">Orçamento #{{ orcamento.numero }}</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <Button
+            label="Imprimir / PDF"
+            icon="pi pi-print"
+            severity="secondary"
+            outlined
+            size="small"
+            class="print-btn"
+            @click="printDoc"
+          />
+          <Button
+            v-if="canApprove"
+            label="Aprovar orçamento"
+            icon="pi pi-check-circle"
+            size="small"
+            @click="scrollToAccept"
+          />
+        </div>
+      </div>
+    </header>
+
+    <div v-if="loading" class="public-center">
       <i class="pi pi-spin pi-spinner text-primary text-5xl"></i>
     </div>
-    
-    <div v-else-if="error" class="flex justify-content-center align-items-center h-screen w-full">
-      <div class="text-center p-6 card shadow-4 bg-white border-round-xl">
-        <i class="pi pi-exclamation-triangle text-red-500 text-6xl mb-4"></i>
-        <h2 class="text-900 font-bold text-2xl mb-2">Ops! Tivemos um problema.</h2>
-        <p class="text-600 m-0 text-lg">{{ error }}</p>
+
+    <div v-else-if="error" class="public-center">
+      <div class="error-sheet glass">
+        <i class="pi pi-exclamation-triangle error-icon"></i>
+        <h2>Ops! Tivemos um problema.</h2>
+        <p>{{ error }}</p>
       </div>
     </div>
-    
-    <div v-else class="a4-document bg-white w-full shadow-4 flex flex-column">
-      
-      <!-- Top Decorative Border -->
-      <div class="doc-top-border" :style="{ background: orcamento?.empresa?.cor_marca || 'var(--p-primary-color, #4f46e5)' }"></div>
 
-      <div class="doc-content">
-        <!-- Header Section -->
-        <div class="flex flex-column md:flex-row justify-content-between align-items-start mb-6">
-          <div class="header-left max-w-20rem">
-            <img v-if="orcamento.empresa.logo_url" :src="backendUrl(orcamento.empresa.logo_url)" alt="Logo" class="max-h-4rem mb-3 object-contain" />
-            <h1 class="text-3xl font-bold text-primary m-0 mb-1 line-height-1">{{ orcamento.empresa.nome_fantasia || orcamento.empresa.razao_social }}</h1>
-            <p class="text-500 text-xs font-semibold tracking-wide uppercase m-0 mb-3">Orçamento Comercial</p>
-            
-            <div class="text-600 text-sm line-height-3">
-              <p class="m-0">CNPJ: {{ orcamento.empresa.cnpj }}</p>
-              <p v-if="orcamento.empresa.email" class="m-0">Email: {{ orcamento.empresa.email }}</p>
-              <p v-if="orcamento.empresa.telefone" class="m-0">Fone: {{ orcamento.empresa.telefone }}</p>
+    <main v-else class="public-main">
+      <article class="doc-sheet">
+        <!-- Brand top accent -->
+        <div
+          class="doc-top-border"
+          :style="{ background: orcamento?.empresa?.cor_marca || 'var(--primary-500)' }"
+        ></div>
+
+        <div class="doc-content">
+          <!-- Header Section -->
+          <header class="doc-header">
+            <div class="header-left">
+              <img
+                v-if="orcamento.empresa.logo_url"
+                :src="backendUrl(orcamento.empresa.logo_url)"
+                alt="Logo"
+                class="doc-logo"
+              />
+              <span class="doc-eyebrow">Orçamento Comercial</span>
+              <h1 class="doc-company">{{ orcamento.empresa.nome_fantasia || orcamento.empresa.razao_social }}</h1>
+              <div class="doc-company-meta">
+                <p v-if="orcamento.empresa.cnpj">CNPJ: {{ orcamento.empresa.cnpj }}</p>
+                <p v-if="orcamento.empresa.email">{{ orcamento.empresa.email }}</p>
+                <p v-if="orcamento.empresa.telefone">{{ orcamento.empresa.telefone }}</p>
+              </div>
             </div>
-          </div>
-          
-          <div class="header-right text-right">
-            <Tag :value="publicStatus.label" :severity="publicStatus.severity" class="mb-3 px-3 py-1 font-bold shadow-1" />
-            <div class="text-700 text-sm line-height-3">
-              <p class="m-0"><strong>Orcamento </strong>#{{ orcamento.numero }}</p>
-              <p class="m-0"><strong>Data: </strong>{{ formatDate(orcamento.data_emissao) }}</p>
-              <p class="m-0" v-if="orcamento.data_validade"><strong>Validade: </strong>{{ formatDate(orcamento.data_validade) }}</p>
+
+            <div class="header-right">
+              <Tag :value="publicStatus.label" :severity="publicStatus.severity" class="doc-status-tag" />
+              <div class="doc-meta-list tabular-nums">
+                <p><strong>Orçamento</strong> <span class="font-mono">#{{ orcamento.numero }}</span></p>
+                <p><strong>Data:</strong> {{ formatDate(orcamento.data_emissao) }}</p>
+                <p v-if="orcamento.data_validade"><strong>Validade:</strong> {{ formatDate(orcamento.data_validade) }}</p>
+              </div>
             </div>
+          </header>
+
+          <!-- Informações do Cliente -->
+          <section class="client-box">
+            <h3>Preparado para</h3>
+            <p class="client-name">{{ orcamento.cliente.razao_social }}</p>
+            <p class="client-doc tabular-nums">CNPJ/CPF: {{ orcamento.cliente.cnpj_cpf }}</p>
+          </section>
+
+          <!-- Título do Orçamento -->
+          <h2 class="doc-title">{{ orcamento.titulo }}</h2>
+
+          <!-- Tabela de Investimento -->
+          <section class="doc-section">
+            <h3 class="section-heading">Investimento</h3>
+            <div class="table-responsive">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Descrição</th>
+                    <th class="text-center">Qtd</th>
+                    <th class="text-right">Unitário</th>
+                    <th class="text-right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(item, index) in orcamento.items" :key="index">
+                    <td>{{ item.descricao }}</td>
+                    <td class="text-center tabular-nums">{{ item.quantidade }}</td>
+                    <td class="text-right tabular-nums">{{ formatCurrency(item.preco_unitario) }}</td>
+                    <td class="text-right font-medium tabular-nums">{{ formatCurrency(item.subtotal) }}</td>
+                  </tr>
+                  <tr class="total-row">
+                    <td colspan="3" class="text-right total-label">Total geral</td>
+                    <td class="text-right total-value tabular-nums">{{ formatCurrency(orcamento.valor_total) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Condições de Pagamento -->
+          <section v-if="orcamento.condicoes_pagamento" class="doc-section">
+            <h3 class="section-heading">Condições de pagamento</h3>
+            <div class="payment-terms">{{ orcamento.condicoes_pagamento }}</div>
+          </section>
+        </div>
+
+        <!-- Footer Action Area -->
+        <footer id="aceite" class="doc-footer">
+          <div v-if="canApprove" class="footer-state">
+            <h3>Aprovação do orçamento</h3>
+            <p>Ao aprovar, você concorda formalmente com os termos e valores apresentados neste documento.</p>
+            <Button
+              label="Aprovar orçamento"
+              icon="pi pi-check-circle"
+              size="large"
+              class="approve-btn"
+              @click="aceitarOrcamento"
+              :loading="saving"
+            />
           </div>
-        </div>
 
-        <hr class="doc-divider mb-6">
-
-        <!-- Informações do Cliente -->
-        <div class="mb-6 p-4 surface-50 border-1 surface-border border-round">
-          <h3 class="text-600 font-semibold uppercase text-xs m-0 mb-2 tracking-wide">Preparado Para</h3>
-          <p class="text-900 font-bold text-lg m-0 mb-1">{{ orcamento.cliente.razao_social }}</p>
-          <p class="text-700 m-0 text-sm">CNPJ/CPF: {{ orcamento.cliente.cnpj_cpf }}</p>
-        </div>
-
-        <!-- Título do Orçamento -->
-        <h2 class="text-2xl font-bold text-800 mb-4">{{ orcamento.titulo }}</h2>
-
-
-
-        <!-- Tabela de Investimento -->
-        <div class="mb-6">
-          <h3 class="text-xl font-bold text-800 mb-3">Investimento</h3>
-          <div class="table-responsive">
-            <table class="doc-table w-full text-left border-collapse">
-              <thead>
-                <tr>
-                  <th>Descrição</th>
-                  <th class="text-center">Qtd</th>
-                  <th class="text-right">Unitário</th>
-                  <th class="text-right">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(item, index) in orcamento.items" :key="index">
-                  <td>{{ item.descricao }}</td>
-                  <td class="text-center">{{ item.quantidade }}</td>
-                  <td class="text-right">{{ formatCurrency(item.preco_unitario) }}</td>
-                  <td class="text-right font-medium">{{ formatCurrency(item.subtotal) }}</td>
-                </tr>
-                <tr class="total-row">
-                  <td colspan="3" class="text-right font-bold text-700 uppercase">Total Geral</td>
-                  <td class="text-right font-bold text-xl text-primary">{{ formatCurrency(orcamento.valor_total) }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <div v-else-if="orcamento.status === 'aprovado'" class="footer-state approved">
+            <i class="pi pi-check-circle state-icon approved"></i>
+            <h3>Orçamento aprovado</h3>
+            <p>Assinatura digital registrada em {{ formatDate(orcamento.assinatura_data, true) }}</p>
           </div>
-        </div>
 
-        <!-- Condições de Pagamento -->
-        <div v-if="orcamento.condicoes_pagamento" class="mb-6">
-          <h3 class="text-lg font-bold text-800 mb-2">Condições de Pagamento</h3>
-          <div class="text-700 line-height-3 white-space-pre-wrap">{{ orcamento.condicoes_pagamento }}</div>
-        </div>
-      </div>
-
-      <!-- Footer Action Area -->
-      <div class="doc-footer surface-50 border-top-1 surface-border">
-        
-        <div v-if="(orcamento.status === 'rascunho' || orcamento.status === 'enviado') && !orcamento.expirado" class="text-center">
-          <h3 class="text-900 font-bold mb-2">Aprovação do Orçamento</h3>
-          <p class="text-600 text-sm mb-4">Ao aprovar, você concorda formalmente com os termos e valores apresentados neste documento.</p>
-          <Button label="APROVAR ORÇAMENTO" icon="pi pi-check-circle" size="large" class="p-button-success shadow-glow px-6 py-3 font-bold" @click="aceitarOrcamento" :loading="saving" />
-        </div>
-
-        <div v-else-if="orcamento.status === 'aprovado'" class="text-center">
-          <i class="pi pi-check-circle text-green-500 text-4xl mb-2"></i>
-          <h3 class="text-green-800 font-bold mb-1">Orçamento Aprovado</h3>
-          <p class="text-green-700 text-sm m-0">Assinatura digital registrada em {{ formatDate(orcamento.assinatura_data, true) }}</p>
-        </div>
-
-        <div v-else class="text-center">
-          <i class="pi pi-lock text-500 text-4xl mb-2"></i>
-          <h3 class="text-700 font-bold mb-1">{{ orcamento.expirado || orcamento.status === 'vencido' ? 'Orçamento Vencido' : 'Orçamento Encerrado' }}</h3>
-          <p class="text-600 text-sm m-0">{{ orcamento.expirado || orcamento.status === 'vencido' ? 'O prazo de validade deste orçamento terminou. Entre em contato para solicitar uma nova versão.' : 'Este documento não pode mais ser alterado ou aprovado.' }}</p>
-        </div>
-
-      </div>
-
-    </div>
+          <div v-else class="footer-state closed">
+            <i class="pi pi-lock state-icon"></i>
+            <h3>{{ orcamento.expirado || orcamento.status === 'vencido' ? 'Orçamento vencido' : 'Orçamento encerrado' }}</h3>
+            <p>{{ orcamento.expirado || orcamento.status === 'vencido' ? 'O prazo de validade deste orçamento terminou. Entre em contato para solicitar uma nova versão.' : 'Este documento não pode mais ser alterado ou aprovado.' }}</p>
+          </div>
+        </footer>
+      </article>
+    </main>
   </div>
 </template>
 
@@ -145,6 +196,18 @@ const backendUrl = (path) => {
   return assetUrl(path)
 };
 
+const canApprove = computed(() => {
+  if (!orcamento.value) return false;
+  return (orcamento.value.status === 'rascunho' || orcamento.value.status === 'enviado') && !orcamento.value.expirado;
+});
+
+const printDoc = () => {
+  window.print();
+};
+
+const scrollToAccept = () => {
+  document.getElementById('aceite')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
 
 const loadOrcamento = async () => {
   try {
@@ -173,13 +236,13 @@ const aceitarOrcamento = async () => {
 };
 
 const formatCurrency = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
-// Rótulo do status voltado ao cliente final (rascunho/enviado aparecem como "aguardando")
+
 const publicStatus = computed(() => {
   const doc = orcamento.value;
   if (!doc) return { label: '', severity: 'info' };
   const pendente = ['rascunho', 'enviada', 'enviado'].includes(doc.status);
   if (pendente && doc.expirado) return { label: 'Vencido', severity: 'secondary' };
-  if (pendente) return { label: 'Aguardando aprovação', severity: 'warning' };
+  if (pendente) return { label: 'Aguardando aprovação', severity: 'warn' };
   return { label: statusLabel('orcamento', doc.status), severity: statusSeverity('orcamento', doc.status) };
 });
 
@@ -193,26 +256,138 @@ const formatDate = (dateStr, includeTime = false) => {
   return new Date(dateStr).toLocaleDateString('pt-BR', opts);
 };
 
-
-
-
 onMounted(() => {
   loadOrcamento();
 });
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-.public-view {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+.public-page {
+  font-family: var(--font-body);
+  color: var(--text-primary);
 }
 
-.a4-document {
-  max-width: 210mm; /* A4 width */
-  min-height: 297mm; /* A4 height */
+.public-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 64px;
+  padding: 0 1.25rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.public-topbar-inner {
+  max-width: 920px;
+  height: 100%;
   margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.topbar-logo {
+  height: 32px;
+  width: 32px;
+  object-fit: contain;
   border-radius: 8px;
+}
+
+.topbar-brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topbar-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.topbar-company {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-doc-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.public-center {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.error-sheet {
+  padding: 2.5rem 2rem;
+  text-align: center;
+  max-width: 440px;
+  border-radius: var(--border-radius-lg);
+}
+
+.error-icon {
+  font-size: 3rem;
+  color: var(--danger-500);
+  margin-bottom: 1rem;
+}
+
+.error-sheet h2 {
+  font-family: var(--font-headline);
+  font-size: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.error-sheet p {
+  color: var(--text-secondary);
+}
+
+.public-main {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.doc-sheet {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--glass-shadow);
   overflow: hidden;
 }
 
@@ -222,86 +397,282 @@ onMounted(() => {
 }
 
 .doc-content {
-  padding: 40px 50px;
-  flex: 1;
+  padding: 2.25rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
 }
 
-.doc-divider {
-  border: 0;
-  border-top: 1px solid var(--surface-300);
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 420px;
+}
+
+.doc-logo {
+  max-height: 56px;
+  max-width: 180px;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+
+.doc-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-500);
+}
+
+:global(html.dark) .doc-eyebrow {
+  color: #82B4FF;
+}
+
+.doc-company {
+  font-family: var(--font-headline);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.doc-company-meta {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-top: 0.2rem;
+}
+
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.doc-meta-list {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.doc-meta-list strong {
+  color: var(--text-primary);
+}
+
+.client-box {
+  background: var(--surface-100);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 1.15rem 1.35rem;
+}
+
+.client-box h3 {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.client-name {
+  font-family: var(--font-headline);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.15rem;
+}
+
+.client-doc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.doc-title {
+  font-family: var(--font-headline);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.doc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.section-heading {
+  font-family: var(--font-headline);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .doc-table {
-  border: 1px solid var(--surface-300);
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  overflow: hidden;
 }
+
 .doc-table th {
-  background-color: var(--surface-100);
-  color: var(--surface-700);
-  font-size: 0.85rem;
+  background: var(--surface-100);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
   text-transform: uppercase;
-  padding: 12px;
-  border-bottom: 1px solid var(--surface-300);
+  letter-spacing: 0.04em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
 }
+
+.doc-table th.text-center,
+.doc-table td.text-center {
+  text-align: center;
+}
+
+.doc-table th.text-right,
+.doc-table td.text-right {
+  text-align: right;
+}
+
 .doc-table td {
-  padding: 12px;
-  border-bottom: 1px solid var(--surface-200);
-  font-size: 0.95rem;
-  color: var(--surface-800);
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.92rem;
+  color: var(--text-primary);
 }
+
 .doc-table tr:last-child td {
   border-bottom: none;
 }
+
 .total-row {
-  background-color: var(--primary-50);
+  background: rgba(var(--primary-rgb), 0.08);
 }
+
 .total-row td {
-  border-top: 2px solid var(--primary-color) !important;
-  padding-top: 16px;
-  padding-bottom: 16px;
+  border-top: 1px solid rgba(var(--primary-rgb), 0.25);
+  padding: 1rem;
+}
+
+.total-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.total-value {
+  font-family: var(--font-headline);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary-500);
+}
+
+:global(html.dark) .total-value {
+  color: #82B4FF;
+}
+
+.payment-terms {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  font-size: 0.92rem;
 }
 
 .doc-footer {
-  padding: 40px 50px;
-  margin-top: auto;
+  padding: 2rem 2.5rem;
+  background: var(--surface-100);
+  border-top: 1px solid var(--border-color);
 }
 
-.shadow-glow {
-  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
-  transition: all 0.3s ease;
-}
-.shadow-glow:hover {
-  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.6);
-  transform: translateY(-2px);
+.footer-state {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
 }
 
-/* Markdown Rendering Styles */
-.markdown-content :deep(h1) { font-size: 1.75rem; margin-top: 1.5rem; margin-bottom: 1rem; color: var(--surface-900); }
-.markdown-content :deep(h2) { font-size: 1.5rem; margin-top: 1.5rem; margin-bottom: 0.75rem; color: var(--surface-900); }
-.markdown-content :deep(h3) { font-size: 1.25rem; margin-top: 1.25rem; margin-bottom: 0.5rem; color: var(--surface-900); }
-.markdown-content :deep(p) { margin-bottom: 1rem; line-height: 1.6; }
-.markdown-content :deep(ul) { margin-bottom: 1rem; padding-left: 2rem; }
-.markdown-content :deep(li) { margin-bottom: 0.5rem; line-height: 1.6; }
-.markdown-content :deep(strong) { font-weight: 700; color: var(--surface-900); }
+.footer-state h3 {
+  font-family: var(--font-headline);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
 
-@media (max-width: 768px) {
-  .a4-document {
-    border-radius: 0;
-    min-height: 100vh;
+.footer-state p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  max-width: 480px;
+}
+
+.state-icon {
+  font-size: 2.25rem;
+  color: var(--text-muted);
+}
+
+.state-icon.approved {
+  color: var(--success-500);
+}
+
+.approve-btn {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1.75rem !important;
+  font-weight: 600 !important;
+}
+
+@media (max-width: 640px) {
+  .print-btn :deep(.p-button-label) {
+    display: none;
   }
-  .doc-content, .doc-footer {
-    padding: 24px 20px;
+  .public-main {
+    padding: 1rem 0.75rem 2rem;
   }
-  .table-responsive {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+  .doc-content,
+  .doc-footer {
+    padding: 1.5rem 1.15rem;
   }
-  .doc-table {
-    min-width: 480px;
+  .doc-header {
+    flex-direction: column;
   }
-  .doc-table th, .doc-table td {
-    padding: 8px 10px;
-    font-size: 0.82rem;
+  .header-right {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+@media print {
+  .public-topbar,
+  .doc-footer .approve-btn {
+    display: none !important;
+  }
+  .public-main {
+    padding: 0;
+    max-width: none;
+  }
+  .doc-sheet {
+    border: none;
+    box-shadow: none;
+    background: #ffffff;
   }
 }
 </style>
